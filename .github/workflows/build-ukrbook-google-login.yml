@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - feature/ukrbook-google-login
     tags:
       - 'ukrbook-google-login-v*'
