@@ -24,9 +24,9 @@
   <label>API Bearer Token:</label>
   <input type="password" id="apiToken" placeholder="Вставте токен з HumHub">
 
-  <label>Простори (формат: ID = Назва):</label>
+  <label>Простори HumHub (формат: ID простору = Назва):</label>
   <textarea id="spacesList" placeholder="12 = Новини&#10;15 = Цікаве з мережі&#10;1 = Мій профіль"></textarea>
-  <div class="hint">Кожен простір з нового рядка. ID має бути числовим.</div>
+  <div class="hint">Кожен простір з нового рядка. Вказуйте саме ID простору з API HumHub, не contentcontainer_id. Розширення автоматично визначить contentcontainer_id для правильної публікації.</div>
 
   <button id="saveBtn">Зберегти налаштування</button>
   <button id="testBtn" type="button">Перевірити підключення до HumHub</button>
