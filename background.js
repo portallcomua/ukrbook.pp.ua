@@ -45,6 +45,19 @@ function apiUrl(siteUrl, path, token) {
   return url.toString();
 }
 
+async function apiRequest(siteUrl, apiToken, path, options = {}) {
+  const response = await fetch(apiUrl(siteUrl, path, apiToken), {
+    ...options,
+    headers: {
+      'Authorization': 'Bearer ' + apiToken,
+      'Accept': 'application/json',
+      ...(options.headers || {})
+    },
+    cache: 'no-store'
+  });
+  return readResponse(response);
+}
+
 async function readResponse(response) {
   const text = await response.text();
   let data = null;
@@ -60,21 +73,24 @@ async function readResponse(response) {
 
 async function testConnection() {
   const { siteUrl, apiToken } = await getSettings();
-  const response = await fetch(apiUrl(siteUrl, '/auth/current', apiToken), {
-    method: 'GET',
-    headers: {
-      'Authorization': 'Bearer ' + apiToken,
-      'Accept': 'application/json'
-    },
-    cache: 'no-store'
-  });
-  const user = await readResponse(response);
+  const user = await apiRequest(siteUrl, apiToken, '/auth/current');
   return { message: 'Підключення до HumHub успішне.', user };
 }
 
-async function handlePublish({ containerId, message, imageUrls = [] }) {
+async function resolveContentContainer(siteUrl, apiToken, spaceId) {
+  // The configured number is the Space ID. The post endpoint requires
+  // contentcontainer_id, which is a different identifier in HumHub.
+  const space = await apiRequest(siteUrl, apiToken, '/space/' + encodeURIComponent(spaceId));
+  const containerId = space?.contentcontainer_id;
+  if (!containerId || !/^\d+$/.test(String(containerId))) {
+    throw new Error('HumHub не повернув contentcontainer_id для простору ID ' + spaceId + '. Публікацію скасовано, щоб не відправити її в загальну стрічку.');
+  }
+  return { containerId: String(containerId), spaceName: space.name || ('ID ' + spaceId) };
+}
+
+async function handlePublish({ containerId: spaceId, message, imageUrls = [] }) {
   const { siteUrl, apiToken } = await getSettings();
-  const id = String(containerId || '').trim();
+  const id = String(spaceId || '').trim();
   if (!/^\d+$/.test(id)) {
     throw new Error('Некоректний ID простору HumHub: ' + id);
   }
@@ -82,16 +98,17 @@ async function handlePublish({ containerId, message, imageUrls = [] }) {
     throw new Error('Не вдалося отримати текст допису Facebook.');
   }
 
-  const createResponse = await fetch(apiUrl(siteUrl, '/post/container/' + encodeURIComponent(id), apiToken), {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + apiToken,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({ data: { message: String(message).trim() } })
-  });
-  const postData = await readResponse(createResponse);
+  const target = await resolveContentContainer(siteUrl, apiToken, id);
+  const postData = await apiRequest(
+    siteUrl,
+    apiToken,
+    '/post/container/' + encodeURIComponent(target.containerId),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { message: String(message).trim() } })
+    }
+  );
   const postId = postData?.id;
 
   if (!postId) {
@@ -137,24 +154,21 @@ async function handlePublish({ containerId, message, imageUrls = [] }) {
     }
 
     if (attachedCount) {
-      const uploadResponse = await fetch(apiUrl(siteUrl, '/post/' + encodeURIComponent(postId) + '/upload-files', apiToken), {
+      await apiRequest(siteUrl, apiToken, '/post/' + encodeURIComponent(postId) + '/upload-files', {
         method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + apiToken,
-          'Accept': 'application/json'
-        },
         body: formData
       });
-      await readResponse(uploadResponse);
     }
   }
 
   return {
     postId,
+    spaceId: id,
+    spaceName: target.spaceName,
     attachedCount,
     failedImages,
     message: failedImages
-      ? 'Допис опубліковано. Фото додано: ' + attachedCount + ', не вдалося завантажити: ' + failedImages + '.'
-      : 'Допис успішно опубліковано в HumHub.'
+      ? 'Опубліковано у просторі «' + target.spaceName + '». Фото додано: ' + attachedCount + ', не вдалося завантажити: ' + failedImages + '.'
+      : 'Опубліковано у просторі «' + target.spaceName + '».'
   };
 }
