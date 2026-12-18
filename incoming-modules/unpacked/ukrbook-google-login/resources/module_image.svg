@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="UKRBook Google Login">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172554"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#bg)"/>
+  <path d="M45 78c27-11 54-7 83 10v111c-29-17-56-21-83-10z" fill="url(#page)"/>
+  <path d="M211 78c-27-11-54-7-83 10v111c29-17 56-21 83-10z" fill="#f8fafc"/>
+  <path d="M128 88v111" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M59 105c17-5 33-3 51 5M59 126c17-5 33-3 51 5M145 110c18-8 34-10 52-5M145 131c18-8 34-10 52-5" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="176" cy="70" r="38" fill="#fff"/>
+  <path d="M207 70h-30v-12h43c2 5 3 10 3 16 0 25-17 43-43 43-24 0-43-19-43-43s19-43 43-43c12 0 22 4 30 12l-9 9c-6-5-13-8-21-8-17 0-30 13-30 30s13 30 30 30c14 0 24-8 27-21z" fill="#4285F4"/>
+  <path d="M148 54l10 8c-3 5-5 10-5 16 0 7 2 13 6 18l-10 8c-7-7-11-16-11-26 0-9 4-18 10-24z" fill="#34A853"/>
+  <path d="M159 96c5 5 11 8 19 8 13 0 22-7 26-18l12 5c-6 16-20 26-38 26-11 0-21-4-29-11z" fill="#FBBC05"/>
+  <path d="M207 70h16c0 6-1 11-3 16l-12-5c2-4 2-7 2-11z" fill="#EA4335"/>
+</svg>
