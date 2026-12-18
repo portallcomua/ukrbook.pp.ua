@@ -1,7 +1,7 @@
 <?php
-use yii\\helpers\\Html;
-use humhub\\modules\\ui\\form\\widgets\\ActiveForm;
-use portallcomua\\ukrbookGoogleLogin\\models\\ConfigureForm;
+use yii\helpers\Html;
+use humhub\modules\ui\form\widgets\ActiveForm;
+use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
 /* @var $model ConfigureForm */
 ?>
 <div class="container-fluid">
