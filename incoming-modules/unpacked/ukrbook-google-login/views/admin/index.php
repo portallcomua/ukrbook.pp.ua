@@ -1,7 +1,7 @@
 <?php
-use humhub\widgets\bootstrap\Button;
-use humhub\widgets\form\ActiveForm;
-use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
+use yii\\helpers\\Html;
+use humhub\\widgets\\form\\ActiveForm;
+use portallcomua\\ukrbookGoogleLogin\\models\\ConfigureForm;
 /* @var $model ConfigureForm */
 ?>
 <div class="container-fluid">
@@ -20,7 +20,7 @@ use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
             ]); ?>
             <?= $form->field($model, 'redirectUri')->textInput(['readonly' => true]); ?>
             <p class="help-block">Client Secret зберігається в налаштуваннях HumHub. Не публікуй його та не надсилай у повідомленнях.</p>
-            <?= Button::save()->submit() ?>
+            <?= Html::submitButton('Зберегти налаштування', ['class' => 'btn btn-primary']); ?>
             <?php ActiveForm::end(); ?>
         </div>
     </div>
