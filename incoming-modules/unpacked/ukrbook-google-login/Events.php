@@ -1,18 +1,16 @@
 <?php
 
-namespace portallcomua\\ukrbookGoogleLogin;
+namespace portallcomua\ukrbookGoogleLogin;
 
-use humhub\\components\\Event;
-use humhub\\modules\\user\\authclient\\Collection;
-use portallcomua\\ukrbookGoogleLogin\\authclient\\GoogleAuth;
-use portallcomua\\ukrbookGoogleLogin\\models\\ConfigureForm;
+use humhub\components\Event;
+use humhub\modules\user\authclient\Collection;
+use portallcomua\ukrbookGoogleLogin\authclient\GoogleAuth;
+use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
 
 class Events
 {
     /**
      * Register the Google OAuth client after HumHub initializes auth clients.
-     *
-     * @param Event $event
      */
     public static function onAuthClientCollectionInit($event): void
     {
