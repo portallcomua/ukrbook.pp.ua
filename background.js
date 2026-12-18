@@ -1,73 +1,160 @@
+const API_PREFIX = '/api/v1';
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'TEST_HUMHUB_CONNECTION') {
+    testConnection()
+      .then((data) => sendResponse({ success: true, data }))
+      .catch((err) => sendResponse({ success: false, error: err.message }));
+    return true;
+  }
+
   if (request.action === 'PUBLISH_TO_HUMHUB') {
     handlePublish(request)
-      .then((res) => sendResponse({ success: true, data: res }))
+      .then((data) => sendResponse({ success: true, data }))
       .catch((err) => sendResponse({ success: false, error: err.message }));
     return true;
   }
 });
 
-async function handlePublish({ containerId, message, imageUrls }) {
-  const { siteUrl, apiToken } = await chrome.storage.local.get(['siteUrl', 'apiToken']);
-
-  if (!siteUrl || !apiToken) {
-    throw new Error('Не вказано URL сайту або API токен');
+async function getSettings() {
+  const settings = await chrome.storage.local.get(['siteUrl', 'apiToken', 'spacesList']);
+  if (!settings.siteUrl || !settings.apiToken) {
+    throw new Error('Спочатку вкажіть адресу HumHub і API Bearer Token у налаштуваннях розширення.');
   }
 
-  const tokenParam = encodeURIComponent(apiToken);
+  let site;
+  try {
+    site = new URL(settings.siteUrl.trim());
+  } catch (_) {
+    throw new Error('Неправильна адреса HumHub. Вкажіть повний URL, наприклад https://ukrbook.pp.ua');
+  }
+  if (!['https:', 'http:'].includes(site.protocol)) {
+    throw new Error('Адреса HumHub має починатися з https:// або http://');
+  }
 
-  // 1. Створюємо пост у вибраному контейнері HumHub (передаємо токен через URL і заголовок)
-  const createPostRes = await fetch(`${siteUrl}/api/v1/post/container/${containerId}?access-token=${tokenParam}`, {
+  return {
+    ...settings,
+    siteUrl: site.origin + site.pathname.replace(/\/$/, ''),
+    apiToken: settings.apiToken.trim()
+  };
+}
+
+function apiUrl(siteUrl, path, token) {
+  const url = new URL(API_PREFIX + path, siteUrl + '/');
+  url.searchParams.set('access-token', token);
+  return url.toString();
+}
+
+async function readResponse(response) {
+  const text = await response.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch (_) { data = { message: text }; }
+  }
+  if (!response.ok) {
+    const detail = data?.message || data?.error || data?.name || text || response.statusText;
+    throw new Error('HumHub HTTP ' + response.status + ': ' + String(detail).slice(0, 700));
+  }
+  return data;
+}
+
+async function testConnection() {
+  const { siteUrl, apiToken } = await getSettings();
+  const response = await fetch(apiUrl(siteUrl, '/auth/current', apiToken), {
+    method: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + apiToken,
+      'Accept': 'application/json'
+    },
+    cache: 'no-store'
+  });
+  const user = await readResponse(response);
+  return { message: 'Підключення до HumHub успішне.', user };
+}
+
+async function handlePublish({ containerId, message, imageUrls = [] }) {
+  const { siteUrl, apiToken } = await getSettings();
+  const id = String(containerId || '').trim();
+  if (!/^\\d+$/.test(id)) {
+    throw new Error('Некоректний ID простору HumHub: ' + id);
+  }
+  if (!String(message || '').trim()) {
+    throw new Error('Не вдалося отримати текст допису Facebook.');
+  }
+
+  const createResponse = await fetch(apiUrl(siteUrl, '/post/container/' + encodeURIComponent(id), apiToken), {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiToken}`,
+      'Authorization': 'Bearer ' + apiToken,
       'Content-Type': 'application/json',
       'Accept': 'application/json'
     },
-    body: JSON.stringify({
-      data: {
-        message: message
-      }
-    })
+    body: JSON.stringify({ data: { message: String(message).trim() } })
   });
+  const postData = await readResponse(createResponse);
+  const postId = postData?.id;
 
-  if (!createPostRes.ok) {
-    const errText = await createPostRes.text();
-    throw new Error(`HTTP ${createPostRes.status}: ${errText}`);
+  if (!postId) {
+    throw new Error('HumHub прийняв запит, але не повернув ID створеного допису. Відповідь: ' + JSON.stringify(postData).slice(0, 500));
   }
 
-  const postData = await createPostRes.json();
-  const postId = postData.id;
+  let attachedCount = 0;
+  let failedImages = 0;
+  const urls = [...new Set((Array.isArray(imageUrls) ? imageUrls : []).filter(url => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) { return false; }
+  }))].slice(0, 10);
 
-  // 2. Якщо в пості є картинки — завантажуємо їх і прикріплюємо до поста
-  if (postId && imageUrls && imageUrls.length > 0) {
+  if (urls.length) {
     const formData = new FormData();
-    let attachedCount = 0;
-
-    for (let i = 0; i < imageUrls.length; i++) {
+    for (let i = 0; i < urls.length; i++) {
       try {
-        const imgResp = await fetch(imageUrls[i]);
-        if (!imgResp.ok) continue;
-        const blob = await imgResp.blob();
-        const ext = blob.type.includes('png') ? 'png' : 'jpg';
-        formData.append('files[]', blob, `fb_image_${i + 1}.${ext}`);
+        const imageResponse = await fetch(urls[i], {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store'
+        });
+        if (!imageResponse.ok) {
+          failedImages++;
+          continue;
+        }
+        const blob = await imageResponse.blob();
+        if (!blob.type.startsWith('image/') || blob.size === 0 || blob.size > 20 * 1024 * 1024) {
+          failedImages++;
+          continue;
+        }
+        const ext = blob.type.includes('png') ? 'png' :
+          blob.type.includes('webp') ? 'webp' :
+          blob.type.includes('gif') ? 'gif' : 'jpg';
+        formData.append('files[]', blob, 'facebook-image-' + (i + 1) + '.' + ext);
         attachedCount++;
-      } catch (e) {
-        console.warn('Не вдалося завантажити фото:', imageUrls[i], e);
+      } catch (error) {
+        failedImages++;
+        console.warn('Не вдалося завантажити зображення Facebook:', error);
       }
     }
 
-    if (attachedCount > 0) {
-      await fetch(`${siteUrl}/api/v1/post/${postId}/upload-files?access-token=${tokenParam}`, {
+    if (attachedCount) {
+      const uploadResponse = await fetch(apiUrl(siteUrl, '/post/' + encodeURIComponent(postId) + '/upload-files', apiToken), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiToken}`,
+          'Authorization': 'Bearer ' + apiToken,
           'Accept': 'application/json'
         },
         body: formData
       });
+      await readResponse(uploadResponse);
     }
   }
 
-  return postData;
+  return {
+    postId,
+    attachedCount,
+    failedImages,
+    message: failedImages
+      ? 'Допис опубліковано. Фото додано: ' + attachedCount + ', не вдалося завантажити: ' + failedImages + '.'
+      : 'Допис успішно опубліковано в HumHub.'
+  };
 }
