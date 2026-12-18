@@ -94,7 +94,7 @@
 
       lines.forEach((line) => {
         const separator = line.indexOf('=');
-        const containerId = line.slice(0, separator).trim();
+        const spaceId = line.slice(0, separator).trim();
         const spaceName = line.slice(separator + 1).trim();
 
         const item = document.createElement('button');
@@ -105,7 +105,7 @@
           event.preventDefault();
           event.stopPropagation();
           dropdown.remove();
-          publishPost(article, containerId, button);
+          publishPost(article, spaceId, spaceName, button);
         });
         dropdown.appendChild(item);
       });
@@ -167,13 +167,6 @@
     return unique.sort((a, b) => b.length - a.length)[0] || '';
   }
 
-  function getPostUrl(article) {
-    const link = Array.from(article.querySelectorAll('a[href]')).find((anchor) =>
-      /\/posts\/|\/permalink\/|story_fbid=|\/videos\/|\/photo/.test(anchor.getAttribute('href') || '')
-    );
-    return link ? new URL(link.href, location.href).href.split('?')[0] : location.href;
-  }
-
   function getImageUrls(article) {
     const urls = Array.from(article.querySelectorAll('img'))
       .filter(img => img.src && img.naturalWidth > 200 && img.naturalHeight > 150)
@@ -182,8 +175,7 @@
     return [...new Set(urls)].slice(0, 10);
   }
 
-  async function publishPost(article, containerId, button) {
-    const originalText = BUTTON_LABEL;
+  async function publishPost(article, spaceId, spaceName, button) {
     button.disabled = true;
     button.textContent = 'Отримання допису...';
 
@@ -191,21 +183,19 @@
       const text = getPostText(article);
       if (!text) throw new Error('Не вдалося знайти текст допису. Відкрийте допис повністю та повторіть.');
 
-      const postUrl = getPostUrl(article);
-      const finalMessage = text + '\n\n🔗 Джерело: ' + postUrl;
+      // Do not append the Facebook source URL to the HumHub post.
       const imageUrls = getImageUrls(article);
-
-      button.textContent = 'Публікація...';
+      button.textContent = 'Публікація у «' + spaceName + '»...';
       const response = await chrome.runtime.sendMessage({
         action: 'PUBLISH_TO_HUMHUB',
-        containerId,
-        message: finalMessage,
+        containerId: spaceId,
+        message: text,
         imageUrls
       });
 
       if (!response?.success) throw new Error(response?.error || 'Невідома помилка публікації');
 
-      button.textContent = response.data?.message || 'Опубліковано ✓';
+      button.textContent = response.data?.message || ('Опубліковано у «' + spaceName + '» ✓');
       button.classList.add('hh-repost-success');
       console.info('FB to HumHub: publication complete', response.data);
     } catch (error) {
@@ -216,7 +206,7 @@
     } finally {
       button.disabled = false;
       setTimeout(() => {
-        button.textContent = originalText;
+        button.textContent = BUTTON_LABEL;
         button.classList.remove('hh-repost-success', 'hh-repost-error');
       }, 6000);
     }
