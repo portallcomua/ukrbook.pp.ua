@@ -1,22 +1,60 @@
-# UKRBook HumHub Theme
+# UKRBook — українська тема для HumHub
 
-A clean, modern Ukrainian community theme for HumHub.
+**Версія:** 1.1.0  
+**Назва в адмінці:** UKRBook — Український простір  
+**Мінімальна заявлена сумісність:** HumHub 1.17
 
-## Design
-- Ukrainian blue as the primary brand color, with restrained yellow accents.
-- Warm light background, white surfaces, softer shadows and rounded cards.
-- Refined navigation, forms, buttons, dropdowns, posts, profile and space panels.
-- Responsive styling while retaining HumHub's native layout and module views.
-- Keyboard focus indicators and readable contrast.
+## Що змінено у версії 1.1.0
 
-## Install
-1. Copy the complete `UKRBook` directory into `<humhub>/themes/`.
-2. Open **Administration → Settings → Appearance → Theme**.
-3. Select **UKRBook — Український простір** and save.
-4. Clear the HumHub cache if the appearance does not change immediately.
+- Розширено оформлення верхньої панелі та навігації.
+- Оновлено картки дописів, форми, кнопки, випадаючі меню, вкладки та списки.
+- Поліпшено оформлення профілів, просторів, аватарів, сповіщень і таблиць.
+- Додано адаптивні правила для телефонів.
+- Додано CSS-параметри висоти логотипа.
+- Збережено стандартну розмітку HumHub і системну атрибуцію платформи.
 
-## Logo
-The theme intentionally does not replace HumHub's configured site logo. Set the logo in the normal HumHub appearance settings. This keeps the theme compatible with the site's branding configuration; a dedicated Ukrainian logo asset can be added in a later revision.
+## Встановлення / оновлення
 
-## Compatibility
-Theme metadata currently declares HumHub 1.17 as its minimum version. The package preserves HumHub's native layout and widgets rather than overriding core templates.
+1. Зробіть резервну копію поточної папки `themes/UKRBook`.
+2. Замініть її вміст файлами з цього пакета.
+3. Переконайтеся, що шлях має вигляд `themes/UKRBook/theme.json`, а не `themes/UKRBook/UKRBook/theme.json`.
+4. Увійдіть у **Administration → Settings → Appearance → Theme**.
+5. Виберіть **UKRBook — Український простір** і збережіть.
+6. Очистіть кеш HumHub через **Administration → Settings → Advanced → Caching → Save & Flush**.
+
+## Розмір логотипа
+
+Тема використовує логотип, який завантажено у стандартних налаштуваннях HumHub. Зображення не обрізається, а вписується в доступну висоту.
+
+Початкові значення:
+- комп'ютер: 58 px;
+- телефон: 46 px.
+
+Щоб збільшити логотип, відкрийте **Administration → Settings → Appearance** і знайдіть поле **Custom CSS / Custom SCSS** (назва залежить від версії HumHub). Додайте:
+
+```css
+:root {
+    --ukrbook-logo-height: 76px;
+    --ukrbook-logo-height-mobile: 56px;
+}
+```
+
+Для ще більшого логотипа змініть `76px` і `56px` на потрібні значення. Якщо у вашій версії немає поля власних стилів, ці два значення можна змінити на початку `css/theme.css`.
+
+> Окремого повзунка розміру логотипа у стандартному механізмі тем HumHub немає. Для справжнього поля-повзунка потрібен додатковий модуль налаштувань; тема сама по собі не може додати такий елемент до системної форми.
+
+## Українська локалізація
+
+Тема українізує власну назву та опис у списку тем, але не підміняє переклади HumHub Core або сторонніх модулів. Тексти кнопок «Подобається», «Коментувати», «Увійти», системні повідомлення, пошта та адміністративні сторінки беруться з мовних пакетів ядра й модулів.
+
+Щоб отримати максимально повний український інтерфейс, потрібно окремо:
+1. Перевірити актуальність українського перекладу ядра HumHub.
+2. Перевірити переклади кожного встановленого модуля.
+3. Додати відсутні українські рядки до відповідних мовних пакетів модулів, не змінюючи файли ядра напряму.
+4. Перевірити листи, сповіщення, повідомлення про помилки та сторінки входу/реєстрації.
+
+CSS не використовується для підміни системних написів: це ламкий спосіб, який погіршує доступність і може зламатися після оновлення.
+
+## Сумісність
+
+Тема використовує CSS-оформлення поверх стандартної розмітки HumHub. Перед оновленням HumHub слід перевірити тему на тестовій копії. У HumHub 1.18 платформа перейшла на Bootstrap 5, тому сторонні теми потребують окремої перевірки сумісності.
