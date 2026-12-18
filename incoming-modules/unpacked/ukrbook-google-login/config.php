@@ -6,12 +6,12 @@ use portallcomua\ukrbookGoogleLogin\Events;
 return [
     'id' => 'ukrbook-google-login',
     'class' => portallcomua\ukrbookGoogleLogin\Module::class,
-    'namespace' => 'portallcomua\ukrbookGoogleLogin',
+    'namespace' => 'portallcomua\\ukrbookGoogleLogin',
     'events' => [
         [
-            'class' => Collection::class,
-            'event' => Collection::EVENT_AFTER_CLIENTS_SET,
-            'callback' => [Events::class, 'onAuthClientCollectionInit'],
+            Collection::class,
+            Collection::EVENT_AFTER_CLIENTS_SET,
+            [Events::class, 'onAuthClientCollectionInit'],
         ],
     ],
 ];
