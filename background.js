@@ -75,7 +75,7 @@ async function testConnection() {
 async function handlePublish({ containerId, message, imageUrls = [] }) {
   const { siteUrl, apiToken } = await getSettings();
   const id = String(containerId || '').trim();
-  if (!/^\\d+$/.test(id)) {
+  if (!/^\d+$/.test(id)) {
     throw new Error('Некоректний ID простору HumHub: ' + id);
   }
   if (!String(message || '').trim()) {
