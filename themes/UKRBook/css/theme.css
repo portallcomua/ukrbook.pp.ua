@@ -1,0 +1,190 @@
+/*
+ * UKRBook — Ukrainian community theme for HumHub
+ * Version: 1.0.0
+ *
+ * Visual direction: confident Ukrainian blue, warm paper-like surfaces,
+ * restrained yellow accents, generous spacing and accessible contrast.
+ * The native HumHub layout and module markup are intentionally preserved.
+ */
+:root {
+    --ukr-blue: #1769d2;
+    --ukr-blue-deep: #104da5;
+    --ukr-blue-soft: #eaf2ff;
+    --ukr-yellow: #ffd447;
+    --ukr-ink: #17243a;
+    --ukr-muted: #68758a;
+    --ukr-bg: #f4f7fb;
+    --ukr-surface: #ffffff;
+    --ukr-line: #e5ebf3;
+    --ukr-green: #16866a;
+    --ukr-radius: 16px;
+    --ukr-radius-sm: 11px;
+    --ukr-shadow: 0 5px 22px rgba(26, 48, 82, .07);
+    --ukr-shadow-hover: 0 10px 28px rgba(26, 48, 82, .12);
+}
+
+html { scroll-behavior: smooth; }
+body {
+    background: var(--ukr-bg);
+    color: var(--ukr-ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ukr-blue); transition: color .18s ease, background-color .18s ease; }
+a:hover, a:focus { color: var(--ukr-blue-deep); }
+::selection { background: rgba(255, 212, 71, .48); color: var(--ukr-ink); }
+
+/* Header and navigation */
+#topbar-first, .topbar, .navbar-default {
+    background: rgba(255,255,255,.97);
+    border: 0;
+    border-bottom: 1px solid var(--ukr-line);
+    box-shadow: 0 2px 14px rgba(25, 48, 82, .045);
+}
+#topbar-first { min-height: 62px; }
+#topbar-first .navbar-brand,
+.navbar-default .navbar-brand {
+    color: var(--ukr-ink);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+#topbar-first .navbar-brand img { max-height: 42px; width: auto; }
+.navbar-nav > li > a { font-weight: 600; }
+.navbar-nav > li > a:hover,
+.navbar-nav > li.active > a { color: var(--ukr-blue); background: var(--ukr-blue-soft); }
+.navbar .form-control, #topbar-first input[type="text"] {
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: #f0f4f9;
+    box-shadow: none;
+    padding-left: 16px;
+}
+.navbar .form-control:focus, #topbar-first input[type="text"]:focus {
+    background: #fff;
+    border-color: #a9c9f5;
+    box-shadow: 0 0 0 3px rgba(23,105,210,.10);
+}
+
+/* Main surfaces */
+.panel, .card, .well, .modal-content, .dropdown-menu,
+.wall-entry, .media, .list-group-item {
+    border-color: var(--ukr-line);
+}
+.panel, .wall-entry, .modal-content {
+    border-radius: var(--ukr-radius);
+    box-shadow: var(--ukr-shadow);
+    overflow: hidden;
+}
+.panel-heading {
+    background: #fff;
+    border-color: var(--ukr-line);
+    color: var(--ukr-ink);
+    font-weight: 700;
+}
+.panel-body { background: var(--ukr-surface); }
+.panel-footer { background: #fbfcfe; border-color: var(--ukr-line); }
+.wall-entry { background: var(--ukr-surface); margin-bottom: 18px; }
+.wall-entry .media-body, .wall-entry .content { color: var(--ukr-ink); }
+.wall-entry-controls { border-top: 1px solid var(--ukr-line); }
+.wall-entry-controls .btn,
+.wall-entry .btn-link {
+    border-radius: var(--ukr-radius-sm);
+    font-weight: 650;
+}
+.wall-entry-controls .btn:hover,
+.wall-entry .btn-link:hover { background: var(--ukr-blue-soft); text-decoration: none; }
+
+/* Forms */
+.form-control, select.form-control, textarea.form-control {
+    border: 1px solid #dce4ef;
+    border-radius: var(--ukr-radius-sm);
+    background: #fff;
+    color: var(--ukr-ink);
+    box-shadow: none;
+    min-height: 42px;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+textarea.form-control { min-height: 100px; }
+.form-control:focus {
+    border-color: #8bb7f0;
+    box-shadow: 0 0 0 3px rgba(23,105,210,.10);
+}
+.help-block, .text-muted { color: var(--ukr-muted); }
+
+/* Buttons */
+.btn {
+    border-radius: 999px;
+    font-weight: 650;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary, .btn-success {
+    border: 0;
+    background: linear-gradient(135deg, var(--ukr-blue), var(--ukr-blue-deep));
+    box-shadow: 0 4px 12px rgba(23,105,210,.18);
+}
+.btn-primary:hover, .btn-primary:focus, .btn-success:hover, .btn-success:focus {
+    background: var(--ukr-blue-deep);
+    box-shadow: 0 6px 16px rgba(23,105,210,.24);
+}
+.btn-default, .btn-secondary {
+    border-color: var(--ukr-line);
+    background: #fff;
+    color: var(--ukr-ink);
+}
+.btn-default:hover, .btn-secondary:hover { background: var(--ukr-blue-soft); border-color: #c9dcf7; color: var(--ukr-blue-deep); }
+
+/* Menus, tabs and lists */
+.dropdown-menu {
+    border: 1px solid var(--ukr-line);
+    border-radius: 13px;
+    box-shadow: var(--ukr-shadow-hover);
+    padding: 7px;
+}
+.dropdown-menu > li > a { border-radius: 8px; padding: 8px 12px; }
+.dropdown-menu > li > a:hover { background: var(--ukr-blue-soft); color: var(--ukr-blue-deep); }
+.nav-tabs { border-color: var(--ukr-line); }
+.nav-tabs > li > a { border-radius: 10px 10px 0 0; font-weight: 650; }
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover { color: var(--ukr-blue); border-color: var(--ukr-line) var(--ukr-line) #fff; }
+.list-group-item { background: #fff; }
+.list-group-item:first-child { border-radius: 12px 12px 0 0; }
+.list-group-item:last-child { border-radius: 0 0 12px 12px; }
+
+/* Avatars and images */
+img.img-rounded, .img-rounded { border-radius: 14px; }
+img.img-circle, .user-image, .profile-image { border: 2px solid #fff; box-shadow: 0 2px 8px rgba(20,40,70,.12); }
+img { max-width: 100%; }
+
+/* Notifications and status */
+.label, .badge { border-radius: 999px; padding: .35em .7em; }
+.alert { border: 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(20,40,70,.04); }
+.progress { border-radius: 999px; background: #e9eff7; }
+.progress-bar { background: linear-gradient(90deg, var(--ukr-blue), #4b9af0); }
+
+/* Tables */
+.table > thead > tr > th { color: var(--ukr-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .045em; border-bottom: 1px solid var(--ukr-line); }
+.table > tbody > tr > td { border-top-color: var(--ukr-line); }
+
+/* Profile and spaces */
+.profile-header, .space-header, .profile-header-controls {
+    border-radius: var(--ukr-radius);
+}
+.profile-header, .space-header { overflow: hidden; box-shadow: var(--ukr-shadow); }
+.profile-header .panel, .space-header .panel { box-shadow: none; }
+
+/* Focus accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 3px solid rgba(23,105,210,.35);
+    outline-offset: 2px;
+}
+
+/* Mobile: keep HumHub's own responsive navigation and content flow */
+@media (max-width: 767px) {
+    body { background: #f5f7fb; }
+    #topbar-first { min-height: 56px; }
+    .panel, .wall-entry, .modal-content { border-radius: 13px; }
+    .wall-entry { margin-bottom: 13px; }
+    .container { padding-left: 12px; padding-right: 12px; }
+}
