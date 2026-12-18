@@ -1,11 +1,11 @@
 <?php
 
-namespace portallcomua\\ukrbookGoogleLogin;
+namespace portallcomua\ukrbookGoogleLogin;
 
-use humhub\\modules\\ui\\icon\\widgets\\Icon;
-use yii\\helpers\\Url;
+use humhub\modules\ui\icon\widgets\Icon;
+use yii\helpers\Url;
 
-class Module extends \\humhub\\components\\Module
+class Module extends \humhub\components\Module
 {
     public $resourcesPath = 'resources';
 
@@ -16,8 +16,6 @@ class Module extends \\humhub\\components\\Module
 
     /**
      * Return the bundled module artwork shown in HumHub's module directory.
-     *
-     * @return string|null
      */
     public function getImage()
     {
