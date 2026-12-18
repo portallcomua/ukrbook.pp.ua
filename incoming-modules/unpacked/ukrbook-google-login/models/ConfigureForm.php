@@ -16,7 +16,7 @@ class ConfigureForm extends Model
             [['enabled'], 'boolean'],
             [['clientId'], 'required', 'when' => fn() => (bool)$this->enabled],
             [['clientSecret'], 'required', 'when' => fn() => (bool)$this->enabled && $this->existingClientSecret === ''],
-            [['clientId', 'clientSecret', 'existingClientSecret'], 'string', 'max' => 2048],
+            [['clientId', 'clientSecret'], 'string', 'max' => 2048],
         ];
     }
     public function attributeLabels()
