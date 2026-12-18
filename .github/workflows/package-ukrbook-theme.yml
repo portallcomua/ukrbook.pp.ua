@@ -24,17 +24,18 @@ jobs:
           test -f themes/UKRBook/css/theme.css
           php -l themes/UKRBook/config.php
           python -m json.tool themes/UKRBook/theme.json > /dev/null
+          grep -q -- '--ukrbook-logo-height' themes/UKRBook/css/theme.css
 
       - name: Create installable ZIP
         run: |
           mkdir -p dist
           cd themes
-          zip -r ../dist/UKRBook-HumHub-Theme-1.0.0.zip UKRBook
+          zip -r ../dist/UKRBook-HumHub-Theme-1.1.0.zip UKRBook
 
       - name: Upload theme ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UKRBook-HumHub-Theme-1.0.0
-          path: dist/UKRBook-HumHub-Theme-1.0.0.zip
+          name: UKRBook-HumHub-Theme-1.1.0
+          path: dist/UKRBook-HumHub-Theme-1.1.0.zip
           if-no-files-found: error
           retention-days: 30
