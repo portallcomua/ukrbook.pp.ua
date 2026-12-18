@@ -3,7 +3,7 @@
   "name": "UKRBook Google Login",
   "description": "Google OAuth 2.0 sign-in for UKRBook, designed for HumHub 1.17.",
   "keywords": ["google", "oauth", "login", "ukrbook"],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage": "https://github.com/portallcomua/ukrbook.pp.ua",
   "humhub": { "minVersion": "1.17" }
 }
