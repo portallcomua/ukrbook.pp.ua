@@ -3,47 +3,44 @@
   display: inline-flex;
   align-items: center;
   margin-left: 8px;
+  vertical-align: middle;
 }
-
 .hh-repost-btn {
-  background-color: #21a1b3;
-  color: #ffffff;
-  border: none;
+  background: #21a1b3;
+  color: #fff;
+  border: 0;
   border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.hh-repost-btn:hover {
-  background-color: #198291;
-}
-
-.hh-space-dropdown {
-  position: absolute;
-  bottom: 100%;
-  right: 0;
-  margin-bottom: 6px;
-  background: #ffffff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-  z-index: 99999;
-  min-width: 190px;
-  padding: 6px 0;
-}
-
-.hh-space-item {
-  padding: 8px 14px;
-  font-size: 13px;
-  color: #1c1e21;
+  padding: 6px 11px;
+  font: 600 12px/1.3 Arial, sans-serif;
   cursor: pointer;
   white-space: nowrap;
 }
-
-.hh-space-item:hover {
-  background-color: #f0f2f5;
-  color: #21a1b3;
+.hh-repost-btn:hover { background: #198291; }
+.hh-repost-btn:disabled { opacity: .7; cursor: wait; }
+.hh-repost-btn.hh-repost-success { background: #188038; }
+.hh-repost-btn.hh-repost-error { background: #c62828; }
+.hh-space-dropdown {
+  z-index: 2147483647;
+  min-width: 210px;
+  max-width: 280px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.22);
 }
+.hh-space-item {
+  display: block;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 5px;
+  background: #fff;
+  color: #1c1e21;
+  text-align: left;
+  font: 13px Arial, sans-serif;
+  cursor: pointer;
+}
+.hh-space-item:hover { background: #f0f2f5; color: #087e8b; }
