@@ -6,7 +6,7 @@ use portallcomua\ukrbookGoogleLogin\authclient\GoogleAuth;
 use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
 class Events
 {
-    public static function onAuthClientCollectionInit(Event $event)
+    public static function onAuthClientCollectionInit($event)
     {
         /** @var Collection $collection */
         $collection = $event->sender;
