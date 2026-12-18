@@ -1,11 +1,11 @@
 <?php
 
-namespace portallcomua\ukrbookGoogleLogin;
+namespace portallcomua\\ukrbookGoogleLogin;
 
-use humhub\components\Event;
-use humhub\modules\user\authclient\Collection;
-use portallcomua\ukrbookGoogleLogin\authclient\GoogleAuth;
-use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
+use humhub\\components\\Event;
+use humhub\\modules\\user\\authclient\\Collection;
+use portallcomua\\ukrbookGoogleLogin\\authclient\\GoogleAuth;
+use portallcomua\\ukrbookGoogleLogin\\models\\ConfigureForm;
 
 class Events
 {
@@ -19,20 +19,18 @@ class Events
         /** @var Collection $collection */
         $collection = $event->sender;
         $settings = ConfigureForm::getInstance();
+        $clientSecret = trim((string) $settings->getUsableClientSecret());
+        $clientId = trim((string) $settings->clientId);
 
-        if (
-            !$settings->enabled
-            || trim((string)$settings->clientId) === ''
-            || trim((string)$settings->getUsableClientSecret()) === ''
-        ) {
+        if (!$settings->enabled || $clientId === '' || $clientSecret === '') {
             return;
         }
 
         $collection->setClient('ukrbook-google', [
             'class' => GoogleAuth::class,
-            'clientId' => trim((string)$settings->clientId),
-            'clientSecret' => $settings->getUsableClientSecret(),
-            'scope' => ['openid', 'email', 'profile'],
+            'clientId' => $clientId,
+            'clientSecret' => $clientSecret,
+            'scope' => 'openid email profile',
         ]);
     }
 }
