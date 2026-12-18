@@ -1,0 +1,10 @@
+{
+  "name": "UKRBook",
+  "title": "UKRBook — Український простір",
+  "description": "Сучасна адаптивна тема HumHub для української спільноти.",
+  "author": "portallcomua",
+  "version": "1.0.0",
+  "humhub": {
+    "minVersion": "1.17"
+  }
+}
