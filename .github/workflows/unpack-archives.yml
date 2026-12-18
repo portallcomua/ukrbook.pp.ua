@@ -1,0 +1,80 @@
+name: Unpack UKRBook archives
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack-ukrbook-archives
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Safely unpack ZIP archives
+        shell: bash
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import stat
+
+          source = Path("incoming-modules")
+          destination = source / "unpacked"
+          destination.mkdir(parents=True, exist_ok=True)
+
+          archives = sorted(p for p in source.glob("*.zip") if p.is_file())
+          if not archives:
+              raise SystemExit("No ZIP archives found in incoming-modules/")
+
+          for archive in archives:
+              folder_name = archive.stem
+              target = destination / folder_name
+              target.mkdir(parents=True, exist_ok=True)
+              root = target.resolve()
+
+              with ZipFile(archive) as zf:
+                  for item in zf.infolist():
+                      name = item.filename.replace("\\", "/")
+                      if not name or name.startswith("/") or "\x00" in name:
+                          raise SystemExit(f"Unsafe ZIP path in {archive.name}: {item.filename!r}")
+                      parts = Path(name).parts
+                      if any(part in ("..", "") for part in parts):
+                          raise SystemExit(f"Unsafe ZIP path in {archive.name}: {item.filename!r}")
+                      mode = (item.external_attr >> 16) & 0xFFFF
+                      if stat.S_ISLNK(mode):
+                          raise SystemExit(f"Symlink entry is not allowed: {archive.name}: {item.filename}")
+                      output = (target / Path(*parts)).resolve()
+                      if output != root and root not in output.parents:
+                          raise SystemExit(f"ZIP path escapes destination: {archive.name}: {item.filename}")
+                      if item.is_dir():
+                          output.mkdir(parents=True, exist_ok=True)
+                      else:
+                          output.parent.mkdir(parents=True, exist_ok=True)
+                          with zf.open(item) as src, output.open("wb") as dst:
+                              while True:
+                                  chunk = src.read(1024 * 1024)
+                                  if not chunk:
+                                      break
+                                  dst.write(chunk)
+              print(f"Extracted {archive.name} -> {target}")
+          PY
+
+      - name: Commit extracted files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add incoming-modules/unpacked/
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract UKRBook source archives"
+            git push
+          fi
