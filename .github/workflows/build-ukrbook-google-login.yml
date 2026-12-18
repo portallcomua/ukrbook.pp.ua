@@ -1,0 +1,42 @@
+name: Build UKRBook Google Login module
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'ukrbook-google-login-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build installable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          mkdir -p package/ukrbook-google-login
+          cp -R incoming-modules/unpacked/ukrbook-google-login/. package/ukrbook-google-login/
+          cd package
+          zip -qr ../dist/ukrbook-google-login.zip ukrbook-google-login
+          cd ..
+          unzip -l dist/ukrbook-google-login.zip
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ukrbook-google-login
+          path: dist/ukrbook-google-login.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ukrbook-google-login.zip
