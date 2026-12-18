@@ -1,0 +1,40 @@
+name: Package UKRBook HumHub theme
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "themes/UKRBook/**"
+      - ".github/workflows/package-ukrbook-theme.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate theme package
+        run: |
+          test -f themes/UKRBook/theme.json
+          test -f themes/UKRBook/config.php
+          test -f themes/UKRBook/css/theme.css
+          php -l themes/UKRBook/config.php
+          python -m json.tool themes/UKRBook/theme.json > /dev/null
+
+      - name: Create installable ZIP
+        run: |
+          mkdir -p dist
+          cd themes
+          zip -r ../dist/UKRBook-HumHub-Theme-1.0.0.zip UKRBook
+
+      - name: Upload theme ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: UKRBook-HumHub-Theme-1.0.0
+          path: dist/UKRBook-HumHub-Theme-1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30
