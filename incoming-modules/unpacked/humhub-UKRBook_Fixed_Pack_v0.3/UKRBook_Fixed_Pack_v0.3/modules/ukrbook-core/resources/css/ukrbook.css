@@ -1,0 +1,86 @@
+/* UKRBook Core — безпечні надбудови поверх HumHub 1.18 */
+
+:root {
+    --ukrbook-blue: #155EEF;
+    --ukrbook-deep: #0B1F4D;
+    --ukrbook-yellow: #FFD700;
+    --ukrbook-bg: #F4F7FC;
+    --ukrbook-card: #FFFFFF;
+    --ukrbook-text: #172033;
+    --ukrbook-muted: #667085;
+    --ukrbook-radius: 16px;
+}
+
+body {
+    background: var(--ukrbook-bg);
+    color: var(--ukrbook-text);
+}
+
+.panel,
+.card {
+    border-radius: var(--ukrbook-radius);
+}
+
+.ukrbook-share-link {
+    color: var(--ukrbook-muted);
+    text-decoration: none;
+}
+
+.ukrbook-share-link:hover,
+.ukrbook-share-link:focus {
+    color: var(--ukrbook-blue);
+}
+
+.ukrbook-share-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(11, 31, 77, .55);
+}
+
+.ukrbook-share-card {
+    width: min(420px, 100%);
+    padding: 18px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(11, 31, 77, .28);
+}
+
+.ukrbook-share-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.ukrbook-share-close {
+    border: 0;
+    background: transparent;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.ukrbook-share-card a,
+.ukrbook-copy-link {
+    display: block;
+    width: 100%;
+    margin-top: 9px;
+    padding: 12px 14px;
+    border: 1px solid #D0D5DD;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ukrbook-text);
+    text-align: left;
+    text-decoration: none;
+}
+
+.ukrbook-share-card a:hover,
+.ukrbook-copy-link:hover {
+    border-color: var(--ukrbook-blue);
+    background: #EFF4FF;
+}

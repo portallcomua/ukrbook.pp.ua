@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#155EEF"/>
+      <stop offset="1" stop-color="#0B1F4D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="48" fill="#F4F7FC"/>
+  <g transform="translate(56 44)">
+    <rect width="232" height="232" rx="58" fill="url(#g)"/>
+    <path d="M50 76c38-22 72-20 102 4v105c-31-22-65-23-102-4V76Z" fill="#fff"/>
+    <path d="M182 76c-38-22-72-20-102 4v105c31-22 65-23 102-4V76Z" fill="#FFD700" opacity=".96"/>
+    <path d="M116 69v125" stroke="#0B1F4D" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="158" font-family="Arial, sans-serif" font-size="112" font-weight="800" fill="#0B1F4D">UKR</text>
+  <text x="580" y="158" font-family="Arial, sans-serif" font-size="112" font-weight="800" fill="#155EEF">BOOK</text>
+  <text x="336" y="220" font-family="Arial, sans-serif" font-size="35" font-weight="600" fill="#667085">Український простір для людей, спільнот та ідей</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="520" viewBox="0 0 1920 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071A40"/>
+      <stop offset=".6" stop-color="#155EEF"/>
+      <stop offset="1" stop-color="#4D8DFF"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#FFD700" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#FFD700" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="520" fill="url(#bg)"/>
+  <circle cx="1570" cy="115" r="340" fill="url(#glow)"/>
+  <g opacity=".16" fill="none" stroke="#fff" stroke-width="3">
+    <circle cx="1540" cy="230" r="150"/><circle cx="1710" cy="330" r="95"/>
+    <path d="M1390 230h-210M1690 230h170M1540 80V-20M1540 380v150"/>
+  </g>
+  <text x="150" y="205" font-family="Arial, sans-serif" font-size="120" font-weight="800" fill="#fff">UKRBOOK</text>
+  <text x="155" y="282" font-family="Arial, sans-serif" font-size="40" font-weight="600" fill="#FFD700">Український простір для людей, спільнот та ідей</text>
+  <text x="158" y="350" font-family="Arial, sans-serif" font-size="30" fill="#EAF0FF">Спілкуйся • Створюй • Об'єднуйся • Підтримуй українське</text>
+  <rect x="155" y="390" width="355" height="62" rx="31" fill="#FFD700"/>
+  <text x="213" y="432" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#0B1F4D">Долучитися до спільноти</text>
+</svg>

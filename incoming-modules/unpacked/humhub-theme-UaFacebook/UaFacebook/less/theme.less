@@ -1,0 +1,86 @@
+@import "variables.less";
+
+// ── Шапка ─────────────────────────────────────────────────────────────────
+#topbar-first {
+    height: @navbar-height;
+    background: @background2;
+    border-bottom: 1px solid rgba(0,0,0,.08);
+    box-shadow: @card-shadow;
+}
+#topbar-first .navbar-brand img,
+.ua-logo img {
+    height: 34px;         // маленький логотип зліва
+    width: auto;
+}
+.ua-flagbar {
+    height: @flagbar-height;
+    width: 100%;
+    background: linear-gradient(to bottom, @ua-blue 0%, @ua-blue 50%, @ua-yellow 50%, @ua-yellow 100%);
+}
+
+// Пошук по центру, як у ФБ
+.ua-topbar-search input {
+    background: @background3;
+    border: 0;
+    border-radius: 20px;
+    height: 40px;
+    padding: 0 16px;
+}
+
+// ── Триколонковий layout ──────────────────────────────────────────────────
+.ua-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr) 300px;
+    gap: 16px;
+    max-width: 1280px;
+    margin: 16px auto;
+    padding: 0 16px;
+}
+.ua-col-left, .ua-col-right { position: sticky; top: @navbar-height + 16px; align-self: start; }
+.ua-col-center { max-width: 680px; margin: 0 auto; width: 100%; }
+
+@media (max-width: 1100px) { .ua-layout { grid-template-columns: 260px minmax(0,1fr); } .ua-col-right { display: none; } }
+@media (max-width: 820px)  { .ua-layout { grid-template-columns: 1fr; } .ua-col-left { display: none; } }
+
+// ── Картки постів ─────────────────────────────────────────────────────────
+.panel, .wall-entry, .ua-card {
+    background: @background2;
+    border: 0;
+    border-radius: @card-radius;
+    box-shadow: @card-shadow;
+}
+.wall-entry-controls .btn,
+.ua-action-btn {
+    background: transparent;
+    border: 0;
+    color: @text-color-secondary;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 6px 10px;
+    &:hover { background: @background3; }
+    &.active { color: @ua-blue; }
+    &.active.ua-dislike { color: @danger; }
+}
+.ua-action-row { display: flex; gap: 4px; border-top: 1px solid rgba(0,0,0,.08); padding-top: 4px; margin-top: 8px; }
+.ua-action-row .ua-action-btn { flex: 1; text-align: center; }
+
+// ── Ліве меню ─────────────────────────────────────────────────────────────
+.ua-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 10px; border-radius: 8px;
+    color: @text-color-main; font-weight: 600;
+    &:hover { background: @background3; text-decoration: none; }
+    &.active { background: fade(@ua-blue, 10%); color: @ua-blue; }
+}
+
+// ── Віджет бонусів ────────────────────────────────────────────────────────
+.ua-bonus-widget {
+    background: linear-gradient(135deg, @ua-blue, darken(@ua-blue, 10%));
+    color: #fff; border-radius: @card-radius; padding: 16px;
+    .ua-bonus-balance { font-size: 28px; font-weight: 800; color: @ua-yellow; }
+}
+.ua-lang-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: fade(@ua-yellow, 35%); color: #6b5300;
+}

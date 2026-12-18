@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="624" viewBox="0 0 1640 624">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B1F4D"/>
+      <stop offset="1" stop-color="#155EEF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1640" height="624" fill="url(#bg)"/>
+  <path d="M0 505C310 395 515 610 850 485c315-118 475 40 790-84v223H0Z" fill="#FFD700"/>
+  <text x="104" y="208" font-family="Arial, sans-serif" font-size="118" font-weight="800" fill="#fff">UKRBOOK</text>
+  <text x="110" y="285" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#FFD700">Наша українська соціальна мережа</text>
+  <text x="112" y="355" font-family="Arial, sans-serif" font-size="31" fill="#EAF0FF">Люди • Спільноти • Автори • Бізнес • Корисні ідеї</text>
+  <text x="112" y="420" font-family="Arial, sans-serif" font-size="28" fill="#fff">ukrbook.pp.ua</text>
+</svg>

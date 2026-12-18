@@ -1,0 +1,20 @@
+{
+  "id": "ukrbook-core",
+  "name": "UKRBook Core",
+  "description": "Брендові стилі UKRBook та поширення дописів.",
+  "keywords": [
+    "ukrbook",
+    "share",
+    "branding"
+  ],
+  "version": "0.1.0",
+  "humhub": {
+    "minVersion": "1.18"
+  },
+  "authors": [
+    {
+      "name": "UKRBook",
+      "homepage": "https://ukrbook.pp.ua"
+    }
+  ]
+}

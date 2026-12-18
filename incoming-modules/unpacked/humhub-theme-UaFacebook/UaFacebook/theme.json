@@ -1,0 +1,8 @@
+{
+  "name": "UaFacebook",
+  "title": "UA Facebook Theme",
+  "description": "Тема для HumHub у стилі Facebook з українським прапором у шапці, триколонковим layout та підтримкою модуля мовних бонусів.",
+  "author": "Lovable",
+  "version": "0.1.0",
+  "humhub": { "minVersion": "1.17" }
+}
