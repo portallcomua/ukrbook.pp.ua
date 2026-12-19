@@ -1,24 +1,27 @@
 <?php
 
-namespace portallcomua\ukrbookGoogleLogin;
+namespace portallcomua\\ukrbookGoogleLogin;
 
-use humhub\modules\user\authclient\Collection;
-use portallcomua\ukrbookGoogleLogin\authclient\GoogleAuth;
-use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
+use humhub\\modules\\user\\authclient\\Collection;
+use portallcomua\\ukrbookGoogleLogin\\authclient\\GoogleAuth;
+use portallcomua\\ukrbookGoogleLogin\\models\\ConfigureForm;
 
 class Events
 {
     /**
-     * Register the dedicated UKRBook Google client.
-     * Remove HumHub's standard Google client to avoid duplicate buttons.
+     * Keep only the dedicated UKRBook Google client.
+     * Remove HumHub's built-in Google and Facebook clients to prevent
+     * duplicate/disabled social-login buttons on the login page.
      */
     public static function onAuthClientCollectionInit($event): void
     {
         /** @var Collection $collection */
         $collection = $event->sender;
 
-        if ($collection->hasClient('google')) {
-            $collection->removeClient('google');
+        foreach (['google', 'facebook'] as $clientId) {
+            if ($collection->hasClient($clientId)) {
+                $collection->removeClient($clientId);
+            }
         }
 
         $settings = ConfigureForm::getInstance();
