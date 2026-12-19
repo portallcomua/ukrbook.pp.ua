@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/ukrbook-google-login
+      - upgrade/humhub-1.19.6
     tags:
       - 'ukrbook-google-login-v*'
 
