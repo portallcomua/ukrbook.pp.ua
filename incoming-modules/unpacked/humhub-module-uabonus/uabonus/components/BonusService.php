@@ -60,11 +60,6 @@ class BonusService
             return null;
         }
 
-        $amount = self::applyLimits($userId, $amount, $cfg);
-        if ($amount <= 0) {
-            return null;
-        }
-
         return self::credit($userId, $amount, $source, [
             'ua_ratio' => $analysis['ratio'],
             'object_id' => $objectId,
@@ -112,7 +107,7 @@ class BonusService
             }
 
             // Повторний callback HumHub для того самого допису/коментаря/лайка — без дубля.
-            if (!empty($meta['object_id']) && !empty($meta['object_model'])) {
+            if (in_array($source, ['post', 'comment', 'like_received'], true) && !empty($meta['object_id']) && !empty($meta['object_model'])) {
                 $existing = BonusTransaction::find()->where([
                     'user_id' => $userId,
                     'source' => $source,
@@ -122,6 +117,17 @@ class BonusService
                 if ($existing !== null) {
                     $tx->commit();
                     return $existing;
+                }
+            }
+
+            // Ліміти перевіряються під блокуванням гаманця: паралельні події
+            // не можуть перевищити денний або місячний ліміт користувача.
+            if ($amount > 0 && in_array($source, ['post', 'comment', 'like_received'], true)) {
+                $cfg = self::settings();
+                $amount = self::applyLimits($userId, $amount, $cfg);
+                if ($amount <= 0) {
+                    $tx->commit();
+                    return null;
                 }
             }
 
