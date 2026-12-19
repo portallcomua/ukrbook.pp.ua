@@ -1,11 +1,11 @@
 <?php
-namespace humhub\\modules\\uabonus\\controllers;
+namespace humhub\modules\uabonus\controllers;
 
 use Yii;
-use humhub\\components\\Controller;
-use humhub\\modules\\uabonus\\components\\BonusService;
-use humhub\\modules\\uabonus\\models\\BonusReward;
-use humhub\\modules\\uabonus\\models\\BonusRedemption;
+use humhub\components\Controller;
+use humhub\modules\uabonus\components\BonusService;
+use humhub\modules\uabonus\models\BonusReward;
+use humhub\modules\uabonus\models\BonusRedemption;
 
 /** Магазин винагород для користувачів. */
 class RewardController extends Controller
@@ -39,7 +39,7 @@ class RewardController extends Controller
             // не отримали один і той самий промокод або останню одиницю запасу.
             $reward = BonusReward::find()->where(['id' => (int)$id])->forUpdate()->one();
             if ($reward === null || !$reward->isAvailable()) {
-                throw new \\RuntimeException(Yii::t('UabonusModule.base', 'Винагорода недоступна.'));
+                throw new \RuntimeException(Yii::t('UabonusModule.base', 'Винагорода недоступна.'));
             }
 
             // Списання та видача коду входять до однієї транзакції:
@@ -54,7 +54,7 @@ class RewardController extends Controller
             if ($reward->stock !== null) {
                 $reward->stock = max(0, $reward->stock - 1);
                 if (!$reward->save(false, ['stock'])) {
-                    throw new \\RuntimeException('Не вдалося оновити залишок винагороди.');
+                    throw new \RuntimeException('Не вдалося оновити залишок винагороди.');
                 }
             }
 
@@ -67,19 +67,23 @@ class RewardController extends Controller
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
             if (!$redemption->save()) {
-                throw new \\RuntimeException('Не вдалося зберегти видану винагороду.');
+                throw new \RuntimeException('Не вдалося зберегти видану винагороду.');
             }
 
             $tx->commit();
             Yii::$app->session->setFlash('success', $code
                 ? Yii::t('UabonusModule.base', 'Готово! Ваш промокод: {code}', ['code' => $code])
                 : Yii::t('UabonusModule.base', 'Готово! Винагороду активовано.'));
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             if ($tx->isActive) {
                 $tx->rollBack();
             }
             Yii::error('uabonus redemption: ' . $e->getMessage(), 'uabonus');
-            Yii::$app->session->setFlash('error', $e->getMessage());
+            $safeMessage = $e instanceof \\RuntimeException && in_array($e->getMessage(), [
+                Yii::t('UabonusModule.base', 'Винагорода недоступна.'),
+                Yii::t('UabonusModule.base', 'Недостатньо бонусів на рахунку.'),
+            ], true) ? $e->getMessage() : Yii::t('UabonusModule.base', 'Не вдалося обміняти бонуси. Спробуйте ще раз.');
+            Yii::$app->session->setFlash('error', $safeMessage);
         }
 
         return $this->redirect(['/uabonus/wallet/index']);
