@@ -25,6 +25,8 @@ jobs:
 ";'
       - name: Language detector tests
         run: php incoming-modules/unpacked/humhub-module-uabonus/uabonus/tests/language-detector.php
+      - name: Install ZIP utility
+        run: apt-get update && apt-get install -y zip
       - name: Package installable module
         if: success()
         shell: bash
