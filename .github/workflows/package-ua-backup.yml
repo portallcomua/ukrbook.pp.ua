@@ -1,0 +1,26 @@
+name: Package UA Backup
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'incoming-modules/unpacked/ua-backup/ua-backup/**'
+      - '.github/workflows/package-ua-backup.yml'
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP syntax
+        run: find incoming-modules/unpacked/ua-backup/ua-backup -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate module metadata
+        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/ua-backup/ua-backup/module.json"), true); if (!$m || $m["id"] !== "ua-backup") exit(1);'
+      - name: Build install ZIP
+        run: |
+          cd incoming-modules/unpacked/ua-backup
+          zip -r ../../../ua-backup-1.0.0.zip ua-backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ua-backup-1.0.0
+          path: ua-backup-1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30
