@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/ukrbook-google-login
+      - fix/ukrbook-google-auth-single-provider
     tags:
       - 'ukrbook-google-login-v*'
 
