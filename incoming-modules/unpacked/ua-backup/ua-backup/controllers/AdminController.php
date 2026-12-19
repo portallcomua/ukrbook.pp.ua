@@ -1,15 +1,15 @@
 <?php
-namespace humhub\\modules\\uabackup\\controllers;
+namespace humhub\modules\uabackup\controllers;
 
 use Yii;
 use ZipArchive;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 use FilesystemIterator;
-use humhub\\components\\Controller;
-use yii\\web\\NotFoundHttpException;
-use yii\\web\\ForbiddenHttpException;
-use yii\\web\\Response;
+use humhub\components\Controller;
+use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
+use yii\web\Response;
 
 class AdminController extends Controller
 {
@@ -61,14 +61,14 @@ class AdminController extends Controller
 
         try {
             if (!class_exists(ZipArchive::class)) {
-                throw new \\RuntimeException('PHP ZipArchive extension is not enabled.');
+                throw new \RuntimeException('PHP ZipArchive extension is not enabled.');
             }
             $dir = $this->backupDir();
             if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
-                throw new \\RuntimeException('Cannot create the backup directory.');
+                throw new \RuntimeException('Cannot create the backup directory.');
             }
             @file_put_contents($dir . DIRECTORY_SEPARATOR . 'index.html', '');
-            @file_put_contents($dir . DIRECTORY_SEPARATOR . '.htaccess', "Require all denied\\nDeny from all\\n");
+            @file_put_contents($dir . DIRECTORY_SEPARATOR . '.htaccess', "Require all denied\nDeny from all\n");
             $stamp = date('Y-m-d_H-i-s');
             $archive = $dir . DIRECTORY_SEPARATOR . 'ua-backup-' . $stamp . '.zip';
             $sqlFile = Yii::getAlias('@runtime') . DIRECTORY_SEPARATOR . 'ua-backup-db-' . $stamp . '.sql';
@@ -80,7 +80,7 @@ class AdminController extends Controller
             });
 
             if ($zip->open($archive, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
-                throw new \\RuntimeException('Cannot create the ZIP archive.');
+                throw new \RuntimeException('Cannot create the ZIP archive.');
             }
             $zip->addFile($sqlFile, 'database/database.sql');
 
@@ -119,7 +119,7 @@ class AdminController extends Controller
                 'database' => 'database/database.sql',
                 'file_count' => $count,
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            if (!$zip->close()) throw new \\RuntimeException('Could not finalize the ZIP archive.');
+            if (!$zip->close()) throw new \RuntimeException('Could not finalize the ZIP archive.');
             @unlink($sqlFile);
             $this->writeProgress(100, 'Backup completed successfully.', true);
             if ($isAjax) {
@@ -127,7 +127,7 @@ class AdminController extends Controller
                 return ['success' => true, 'message' => 'Backup created: ' . basename($archive)];
             }
             Yii::$app->session->setFlash('success', 'Backup created: ' . basename($archive));
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             if (isset($zip) && $zip instanceof ZipArchive) @$zip->close();
             if (isset($archive) && is_file($archive)) @unlink($archive);
             if (isset($sqlFile) && is_file($sqlFile)) @unlink($sqlFile);
@@ -149,7 +149,7 @@ class AdminController extends Controller
             $remote = $this->fetchRemote('module.json');
             $meta = json_decode($remote, true);
             if (!is_array($meta) || ($meta['id'] ?? '') !== 'ua-backup' || empty($meta['version'])) {
-                throw new \\RuntimeException('GitHub returned invalid module metadata.');
+                throw new \RuntimeException('GitHub returned invalid module metadata.');
             }
             $local = $this->localVersion();
             return [
@@ -159,7 +159,7 @@ class AdminController extends Controller
                 'update_available' => version_compare((string)$meta['version'], $local, '>'),
                 'source' => 'GitHub main branch',
             ];
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
     }
@@ -174,35 +174,35 @@ class AdminController extends Controller
         try {
             $meta = json_decode($this->fetchRemote('module.json'), true);
             if (!is_array($meta) || ($meta['id'] ?? '') !== 'ua-backup' || empty($meta['version'])) {
-                throw new \\RuntimeException('Invalid update metadata from GitHub.');
+                throw new \RuntimeException('Invalid update metadata from GitHub.');
             }
             if (!version_compare((string)$meta['version'], $this->localVersion(), '>')) {
                 return ['success' => true, 'message' => 'UA Backup is already up to date.', 'version' => $this->localVersion()];
             }
             if (!is_dir($backupDir) && !@mkdir($backupDir, 0700, true)) {
-                throw new \\RuntimeException('Cannot create a temporary update backup.');
+                throw new \RuntimeException('Cannot create a temporary update backup.');
             }
             foreach (self::REMOTE_FILES as $relative) {
                 $target = $moduleDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
                 $parent = dirname($target);
                 if (!is_dir($parent) && !@mkdir($parent, 0755, true)) {
-                    throw new \\RuntimeException('Cannot create module directory: ' . dirname($relative));
+                    throw new \RuntimeException('Cannot create module directory: ' . dirname($relative));
                 }
                 if (is_file($target)) {
                     $backup = $backupDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
                     if (!is_dir(dirname($backup))) @mkdir(dirname($backup), 0700, true);
-                    if (!@copy($target, $backup)) throw new \\RuntimeException('Cannot back up ' . $relative);
+                    if (!@copy($target, $backup)) throw new \RuntimeException('Cannot back up ' . $relative);
                     $saved[$relative] = $backup;
                 }
                 $content = $this->fetchRemote($relative);
                 $tmp = $target . '.ua-update-tmp';
                 if (file_put_contents($tmp, $content, LOCK_EX) === false || !@rename($tmp, $target)) {
                     @unlink($tmp);
-                    throw new \\RuntimeException('Cannot write updated file: ' . $relative);
+                    throw new \RuntimeException('Cannot write updated file: ' . $relative);
                 }
             }
             return ['success' => true, 'message' => 'UA Backup updated successfully. Flush HumHub cache if the new version is not shown.', 'version' => (string)$meta['version']];
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             foreach ($saved as $relative => $backup) {
                 $target = $moduleDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
                 @copy($backup, $target);
@@ -215,19 +215,19 @@ class AdminController extends Controller
     private function fetchRemote($file)
     {
         if (!in_array($file, self::REMOTE_FILES, true)) {
-            throw new \\RuntimeException('Update file is not allowed.');
+            throw new \RuntimeException('Update file is not allowed.');
         }
         $context = stream_context_create([
             'http' => [
                 'timeout' => 20,
                 'follow_location' => 0,
-                'header' => "User-Agent: UA-Backup-HumHub-Module/1.1\\r\\nAccept: text/plain\\r\\n",
+                'header' => "User-Agent: UA-Backup-HumHub-Module/1.1\r\nAccept: text/plain\r\n",
             ],
             'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
         ]);
         $content = @file_get_contents(self::GITHUB_RAW . $file, false, $context);
         if ($content === false || $content === '') {
-            throw new \\RuntimeException('Could not download ' . $file . ' from GitHub. Check outbound HTTPS access.');
+            throw new \RuntimeException('Could not download ' . $file . ' from GitHub. Check outbound HTTPS access.');
         }
         return $content;
     }
@@ -282,7 +282,7 @@ class AdminController extends Controller
     private function safeBackupPath($file)
     {
         $file = (string)$file;
-        if (!preg_match('/^ua-backup-[0-9_-]+\\.zip$/', $file)) throw new NotFoundHttpException();
+        if (!preg_match('/^ua-backup-[0-9_-]+\.zip$/', $file)) throw new NotFoundHttpException();
         return $this->backupDir() . DIRECTORY_SEPARATOR . $file;
     }
 
@@ -303,10 +303,10 @@ class AdminController extends Controller
         $db = Yii::$app->db;
         $pdo = $db->getMasterPdo();
         $handle = fopen($target, 'wb');
-        if (!$handle) throw new \\RuntimeException('Cannot create SQL export file.');
+        if (!$handle) throw new \RuntimeException('Cannot create SQL export file.');
         $q = chr(96);
         try {
-            fwrite($handle, "-- UA Backup SQL export\\nSET NAMES utf8mb4;\\nSET FOREIGN_KEY_CHECKS=0;\\n");
+            fwrite($handle, "-- UA Backup SQL export\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
             $tables = $db->createCommand('SHOW TABLES')->queryColumn();
             $total = max(1, count($tables));
             $done = 0;
@@ -314,7 +314,7 @@ class AdminController extends Controller
                 $quoted = $q . str_replace($q, $q . $q, $table) . $q;
                 $create = $db->createCommand('SHOW CREATE TABLE ' . $quoted)->queryOne();
                 if ($create && isset($create['Create Table'])) {
-                    fwrite($handle, "\\nDROP TABLE IF EXISTS " . $quoted . ";\\n" . $create['Create Table'] . ";\\n");
+                    fwrite($handle, "\nDROP TABLE IF EXISTS " . $quoted . ";\n" . $create['Create Table'] . ";\n");
                     $reader = $db->createCommand('SELECT * FROM ' . $quoted)->query();
                     foreach ($reader as $row) {
                         $columns = [];
@@ -325,14 +325,14 @@ class AdminController extends Controller
                             elseif (is_int($value) || is_float($value)) $values[] = (string)$value;
                             else $values[] = $pdo->quote((string)$value);
                         }
-                        fwrite($handle, 'INSERT INTO ' . $quoted . ' (' . implode(',', $columns) . ') VALUES (' . implode(',', $values) . ");\\n");
+                        fwrite($handle, 'INSERT INTO ' . $quoted . ' (' . implode(',', $columns) . ') VALUES (' . implode(',', $values) . ");\n");
                     }
                     $reader->close();
                 }
                 $done++;
                 $progressCallback(5 + (int)floor(25 * $done / $total), 'Exporting database tables: ' . $done . ' / ' . $total);
             }
-            fwrite($handle, "\\nSET FOREIGN_KEY_CHECKS=1;\\n");
+            fwrite($handle, "\nSET FOREIGN_KEY_CHECKS=1;\n");
         } finally {
             fclose($handle);
         }
