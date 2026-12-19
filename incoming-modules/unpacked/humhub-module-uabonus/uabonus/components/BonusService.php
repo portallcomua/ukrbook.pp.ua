@@ -67,14 +67,28 @@ class BonusService
         ]);
     }
 
+    private static function earnedSinceLocked(int $userId, string $since): float
+    {
+        // FOR UPDATE робить поточне читання InnoDB навіть у REPEATABLE READ,
+        // тому враховує бонуси транзакції, яка щойно звільнила блокування гаманця.
+        $amounts = BonusTransaction::find()
+            ->select('amount')
+            ->where(['user_id' => $userId])
+            ->andWhere(['>', 'amount', 0])
+            ->andWhere(['>=', 'created_at', $since])
+            ->forUpdate()
+            ->column();
+        return array_sum(array_map('floatval', $amounts));
+    }
+
     private static function applyLimits(int $userId, float $amount, array $cfg): float
     {
         if ($cfg['dailyLimit'] > 0) {
-            $today = self::earnedSince($userId, date('Y-m-d 00:00:00'));
+            $today = self::earnedSinceLocked($userId, date('Y-m-d 00:00:00'));
             $amount = min($amount, max(0, $cfg['dailyLimit'] - $today));
         }
         if ($amount > 0 && $cfg['monthlyLimit'] > 0) {
-            $month = self::earnedSince($userId, date('Y-m-01 00:00:00'));
+            $month = self::earnedSinceLocked($userId, date('Y-m-01 00:00:00'));
             $amount = min($amount, max(0, $cfg['monthlyLimit'] - $month));
         }
         return round($amount, 2);
@@ -113,7 +127,7 @@ class BonusService
                     'source' => $source,
                     'object_id' => $meta['object_id'],
                     'object_model' => $meta['object_model'],
-                ])->one();
+                ])->forUpdate()->one();
                 if ($existing !== null) {
                     $tx->commit();
                     return $existing;
