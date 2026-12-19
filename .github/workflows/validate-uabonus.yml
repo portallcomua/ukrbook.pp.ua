@@ -1,29 +1,41 @@
-name: Validate UABonus
-
+name: Validate and package UABonus
 on:
   push:
-    branches:
-      - feature/uabonus-hardening-ukrainian
+    branches: [feature/uabonus-hardening-ukrainian]
     paths:
       - 'incoming-modules/unpacked/humhub-module-uabonus/uabonus/**'
       - '.github/workflows/validate-uabonus.yml'
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'incoming-modules/unpacked/humhub-module-uabonus/uabonus/**'
   workflow_dispatch:
-
 jobs:
-  php-syntax:
+  validate:
     runs-on: ubuntu-latest
     container: php:8.3-cli
     steps:
       - uses: actions/checkout@v4
-      - name: Check PHP syntax
+      - name: PHP syntax
         shell: bash
         run: |
-          find incoming-modules/unpacked/humhub-module-uabonus/uabonus -type f -name '*.php' -print0 |
-            xargs -0 -n1 php -l
-      - name: Validate module metadata
-        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/humhub-module-uabonus/uabonus/module.json"), true, 512, JSON_THROW_ON_ERROR); if (($m["id"] ?? "") !== "uabonus") { exit(1); } echo "UABonus metadata OK\n";'
+          find incoming-modules/unpacked/humhub-module-uabonus/uabonus -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Metadata
+        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/humhub-module-uabonus/uabonus/module.json"), true, 512, JSON_THROW_ON_ERROR); if (($m["id"] ?? "") !== "uabonus" || version_compare($m["version"] ?? "0", "0.3.0", "<")) exit(1); echo "UABonus metadata OK
+";'
+      - name: Language detector tests
+        run: php incoming-modules/unpacked/humhub-module-uabonus/uabonus/tests/language-detector.php
+      - name: Package installable module
+        if: success()
+        shell: bash
+        run: |
+          cd incoming-modules/unpacked/humhub-module-uabonus
+          zip -qr "$GITHUB_WORKSPACE/uabonus-0.3.0.zip" uabonus
+      - name: Upload module ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uabonus-0.3.0
+          path: uabonus-0.3.0.zip
+          if-no-files-found: error
+          retention-days: 30

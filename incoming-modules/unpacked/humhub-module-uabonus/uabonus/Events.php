@@ -1,67 +1,63 @@
 <?php
 namespace humhub\modules\uabonus;
-
 use Yii;
 use yii\helpers\Url;
 use humhub\modules\uabonus\components\BonusService;
-
 class Events
 {
-    /** Нарахування за пост/статтю тощо. */
     public static function onContentCreated($event)
     {
-        $record = $event->sender;
+        $record=$event->sender;
         try {
-            $user = $record->content->createdBy ?? null;
-            if ($user === null) return;
-            $text = method_exists($record, 'getContentDescription')
-                ? (string)$record->getContentDescription()
-                : (string)($record->message ?? '');
-            if ($text === '') return;
-            BonusService::awardForText($user->id, $text, 'post', $record->id, get_class($record));
+            $user=$record->content->createdBy ?? $record->createdBy ?? null;
+            $userId=(int)($user->id ?? $record->created_by ?? 0);
+            if (!$userId) return;
+            $text=method_exists($record,'getContentDescription')?(string)$record->getContentDescription():(string)($record->message ?? '');
+            if (trim(strip_tags($text))==='') return;
+            BonusService::awardForText($userId,$text,'post',(int)$record->id,get_class($record));
         } catch (\Throwable $e) {
-            Yii::error('uabonus onContentCreated: ' . $e->getMessage(), 'uabonus');
+            Yii::error('uabonus onContentCreated: '.$e->getMessage(),'uabonus');
         }
     }
-
-    /** Нарахування за коментар (+ бал автору за отриманий лайк). */
     public static function onContentAddonCreated($event)
     {
-        $addon = $event->sender;
+        $addon=$event->sender;
         try {
-            $class = get_class($addon);
-            if (str_contains($class, 'comment\\models\\Comment')) {
-                BonusService::awardForText((int)$addon->created_by, (string)$addon->message, 'comment', $addon->id, $class);
+            if (is_a($addon,\humhub\modules\comment\models\Comment::class)) {
+                $userId=(int)($addon->created_by ?? $addon->createdBy->id ?? 0);
+                $text=(string)($addon->message ?? '');
+                if ($userId && trim(strip_tags($text))!=='') BonusService::awardForText($userId,$text,'comment',(int)$addon->id,get_class($addon));
                 return;
             }
-            if (str_contains($class, 'like\\models\\Like')) {
-                $cfg = BonusService::settings();
-                if ($cfg['pointsPerLikeReceived'] > 0) {
-                    $target = $addon->getSource();
-                    $authorId = $target->content->created_by ?? null;
-                    if ($authorId && (int)$authorId !== (int)$addon->created_by) {
-                        BonusService::credit((int)$authorId, $cfg['pointsPerLikeReceived'], 'like_received', [
-                            'object_id' => $addon->id,
-                            'object_model' => $class,
-                        ]);
-                    }
-                }
-            }
+            if (!is_a($addon,\humhub\modules\like\models\Like::class)) return;
+            $cfg=BonusService::settings();
+            if (($cfg['pointsPerLikeReceived'] ?? 0)<=0) return;
+            $likerId=(int)($addon->created_by ?? $addon->createdBy->id ?? 0);
+            if (!$likerId || !method_exists($addon,'getSource')) return;
+            $target=$addon->getSource();
+            if (!$target) return;
+            $authorId=(int)($target->created_by ?? $target->createdBy->id ?? $target->content->created_by ?? $target->content->createdBy->id ?? 0);
+            $targetId=(int)($target->id ?? $target->content->id ?? 0);
+            if (!$authorId || !$targetId || $authorId===$likerId) return;
+            // Ключ складається з цілі та автора лайка: зняття/повторне натискання не дасть дубль.
+            BonusService::credit($authorId,(float)$cfg['pointsPerLikeReceived'],'like_received',[
+                'object_id'=>$targetId,
+                'object_model'=>get_class($target).':liker:'.$likerId,
+                'note'=>'Отриманий лайк',
+            ]);
         } catch (\Throwable $e) {
-            Yii::error('uabonus onContentAddonCreated: ' . $e->getMessage(), 'uabonus');
+            Yii::error('uabonus onContentAddonCreated: '.$e->getMessage(),'uabonus');
         }
     }
-
     public static function onTopMenuInit($event)
     {
         if (Yii::$app->user->isGuest) return;
         $event->sender->addItem([
-            'label' => Yii::t('UabonusModule.base', 'Бонуси'),
-            'icon' => '<i class="fa fa-coins"></i>',
-            'url' => Url::to(['/uabonus/wallet/index']),
-            'sortOrder' => 400,
-            'isActive' => Yii::$app->controller->module
-                && Yii::$app->controller->module->id === 'uabonus',
+            'label'=>Yii::t('UabonusModule.base','Бонуси'),
+            'icon'=>'<i class="fa fa-coins"></i>',
+            'url'=>Url::to(['/uabonus/wallet/index']),
+            'sortOrder'=>400,
+            'isActive'=>Yii::$app->controller->module && Yii::$app->controller->module->id==='uabonus',
         ]);
     }
 }
