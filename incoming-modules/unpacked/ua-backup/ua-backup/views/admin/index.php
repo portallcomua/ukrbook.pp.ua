@@ -7,7 +7,7 @@ $csrfName = Yii::$app->request->csrfParam;
 $csrfToken = Yii::$app->request->getCsrfToken();
 ?>
 <div class="panel panel-default">
-    <div class="panel-heading"><strong>UA Backup</strong> <span class="text-muted">v1.1.0</span></div>
+    <div class="panel-heading"><strong>UA Backup</strong> <span class="text-muted">v<?= Html::encode($version) ?></span></div>
     <div class="panel-body">
         <p>UA Backup creates a downloadable ZIP archive containing your HumHub database and important files.</p>
         <ul>
@@ -59,7 +59,7 @@ $csrfToken = Yii::$app->request->getCsrfToken();
         <p>Check GitHub for the latest stable code on the <code>main</code> branch. The updater downloads only the module files and keeps a temporary copy of the previous files for rollback if an update fails.</p>
         <button type="button" id="ua-backup-check-update" class="btn btn-default">Check for updates</button>
         <button type="button" id="ua-backup-install-update" class="btn btn-success" style="display:none;">Install update</button>
-        <span id="ua-backup-update-status" class="text-muted" style="margin-left:8px;">Installed version: 1.1.0</span>
+        <span id="ua-backup-update-status" class="text-muted" style="margin-left:8px;">Installed version: <?= Html::encode($version) ?></span>
 
         <div class="alert alert-info" style="margin-top:20px;">
             <strong>Installation:</strong> Download and extract the module ZIP on your server. Copy the <code>ua-backup</code> folder into <code>protected/modules/</code> so the final path is <code>protected/modules/ua-backup/Module.php</code>. Then open <strong>Administration → Modules</strong> and enable UA Backup. No database setup is required.
