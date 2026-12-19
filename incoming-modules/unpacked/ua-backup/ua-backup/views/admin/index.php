@@ -56,7 +56,7 @@ $csrfToken = Yii::$app->request->getCsrfToken();
 
         <hr>
         <h4>Module updates</h4>
-        <p>Check GitHub for the latest stable code on the <code>main</code> branch. The updater downloads only the module files and keeps a temporary copy of the previous files for rollback if an update fails.</p>
+        <p>Check GitHub for the latest committed version on the <code>main</code> branch. The updater downloads only the module files and keeps a temporary copy of the previous files for rollback if an update fails.</p>
         <button type="button" id="ua-backup-check-update" class="btn btn-default">Check for updates</button>
         <button type="button" id="ua-backup-install-update" class="btn btn-success" style="display:none;">Install update</button>
         <span id="ua-backup-update-status" class="text-muted" style="margin-left:8px;">Installed version: <?= Html::encode($version) ?></span>
