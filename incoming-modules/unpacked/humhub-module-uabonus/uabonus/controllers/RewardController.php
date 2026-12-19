@@ -79,7 +79,7 @@ class RewardController extends Controller
                 $tx->rollBack();
             }
             Yii::error('uabonus redemption: ' . $e->getMessage(), 'uabonus');
-            $safeMessage = $e instanceof \\RuntimeException && in_array($e->getMessage(), [
+            $safeMessage = $e instanceof \RuntimeException && in_array($e->getMessage(), [
                 Yii::t('UabonusModule.base', 'Винагорода недоступна.'),
                 Yii::t('UabonusModule.base', 'Недостатньо бонусів на рахунку.'),
             ], true) ? $e->getMessage() : Yii::t('UabonusModule.base', 'Не вдалося обміняти бонуси. Спробуйте ще раз.');
