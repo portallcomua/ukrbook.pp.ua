@@ -47,7 +47,7 @@ class AdminController extends Controller
                 throw new \RuntimeException('Не вдалося створити ZIP-архів.');
             }
             $zip->addFile($sqlFile, 'database/database.sql');
-            $root = Yii::getAlias('@app');
+            $root = Yii::getAlias('@webroot');
             $included = ['protected/config', 'protected/modules', 'uploads', 'themes'];
             $count = 0;
             foreach ($included as $relative) {
