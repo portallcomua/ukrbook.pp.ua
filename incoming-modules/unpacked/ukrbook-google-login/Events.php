@@ -2,6 +2,7 @@
 
 namespace portallcomua\ukrbookGoogleLogin;
 
+use Yii;
 use humhub\modules\user\authclient\Collection;
 use portallcomua\ukrbookGoogleLogin\authclient\GoogleAuth;
 use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
@@ -9,16 +10,23 @@ use portallcomua\ukrbookGoogleLogin\models\ConfigureForm;
 class Events
 {
     /**
-     * Register the dedicated UKRBook Google client.
-     * Remove HumHub's standard Google client to avoid duplicate buttons.
+     * Enforce one social provider only: UKRBook's Google OAuth client.
+     *
+     * HumHub merges default clients, configured clients and previously
+     * instantiated clients. Removing only "google" is insufficient because
+     * Facebook or a second configured provider may still be present.
      */
     public static function onAuthClientCollectionInit($event): void
     {
         /** @var Collection $collection */
         $collection = $event->sender;
 
-        if ($collection->hasClient('google')) {
-            $collection->removeClient('google');
+        // Keep the native username/password login and our one Google client.
+        // Remove every other external provider regardless of its module ID.
+        foreach (array_keys($collection->getClients(false)) as $clientId) {
+            if (!in_array($clientId, ['local', 'ukrbook-google'], true)) {
+                $collection->removeClient($clientId);
+            }
         }
 
         $settings = ConfigureForm::getInstance();
@@ -26,6 +34,7 @@ class Events
         $clientSecret = trim((string) $settings->getUsableClientSecret());
 
         if (!$settings->enabled || $clientId === '' || $clientSecret === '') {
+            $collection->removeClient('ukrbook-google');
             return;
         }
 
