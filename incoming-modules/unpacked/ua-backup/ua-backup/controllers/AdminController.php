@@ -34,7 +34,7 @@ class AdminController extends Controller
 
     public function actionIndex()
     {
-        return $this->render('index', ['backups' => $this->getBackups()]);
+        return $this->render('index', ['backups' => $this->getBackups(), 'version' => $this->localVersion()]);
     }
 
     public function actionProgress()
