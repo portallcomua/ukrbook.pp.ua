@@ -13,7 +13,6 @@ class WalletController extends Controller
 {
     public function beforeAction($action)
     {
-        $this->forcePostRequest = false;
         if (Yii::$app->user->isGuest) {
             return $this->redirect(['/user/auth/login']);
         }

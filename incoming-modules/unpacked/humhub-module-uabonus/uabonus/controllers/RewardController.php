@@ -30,43 +30,61 @@ class RewardController extends Controller
     public function actionRedeem($id)
     {
         $this->forcePostRequest();
-        $reward = BonusReward::findOne(['id' => (int)$id]);
-        if ($reward === null || !$reward->isAvailable()) {
-            Yii::$app->session->setFlash('error', Yii::t('UabonusModule.base', 'Винагорода недоступна.'));
-            return $this->redirect(['index']);
-        }
+        $userId = (int)Yii::$app->user->id;
+        $db = Yii::$app->db;
+        $tx = $db->beginTransaction();
 
-        $userId = Yii::$app->user->id;
         try {
+            // Блокуємо рядок винагороди, щоб два паралельні запити
+            // не отримали один і той самий промокод або останню одиницю запасу.
+            $reward = BonusReward::find()->where(['id' => (int)$id])->forUpdate()->one();
+            if ($reward === null || !$reward->isAvailable()) {
+                throw new \RuntimeException(Yii::t('UabonusModule.base', 'Винагорода недоступна.'));
+            }
+
+            // Списання та видача коду входять до однієї транзакції:
+            // якщо будь-який крок не вдасться, баланс і промокод відкотяться.
             BonusService::debit($userId, (float)$reward->cost, 'redeem', [
                 'note' => $reward->title,
                 'object_id' => $reward->id,
                 'object_model' => BonusReward::class,
             ]);
-        } catch (\RuntimeException $e) {
-            Yii::$app->session->setFlash('error', $e->getMessage());
-            return $this->redirect(['index']);
+
+            $code = $reward->popPromoCode();
+            if ($reward->stock !== null) {
+                $reward->stock = max(0, $reward->stock - 1);
+                if (!$reward->save(false, ['stock'])) {
+                    throw new \RuntimeException('Не вдалося оновити залишок винагороди.');
+                }
+            }
+
+            $redemption = new BonusRedemption([
+                'user_id' => $userId,
+                'reward_id' => $reward->id,
+                'cost' => $reward->cost,
+                'code' => $code,
+                'status' => 'issued',
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            if (!$redemption->save()) {
+                throw new \RuntimeException('Не вдалося зберегти видану винагороду.');
+            }
+
+            $tx->commit();
+            Yii::$app->session->setFlash('success', $code
+                ? Yii::t('UabonusModule.base', 'Готово! Ваш промокод: {code}', ['code' => $code])
+                : Yii::t('UabonusModule.base', 'Готово! Винагороду активовано.'));
+        } catch (\Throwable $e) {
+            if ($tx->isActive) {
+                $tx->rollBack();
+            }
+            Yii::error('uabonus redemption: ' . $e->getMessage(), 'uabonus');
+            $safeMessage = $e instanceof \RuntimeException && in_array($e->getMessage(), [
+                Yii::t('UabonusModule.base', 'Винагорода недоступна.'),
+                Yii::t('UabonusModule.base', 'Недостатньо бонусів на рахунку.'),
+            ], true) ? $e->getMessage() : Yii::t('UabonusModule.base', 'Не вдалося обміняти бонуси. Спробуйте ще раз.');
+            Yii::$app->session->setFlash('error', $safeMessage);
         }
-
-        $code = $reward->popPromoCode();
-        if ($reward->stock !== null) {
-            $reward->stock = max(0, $reward->stock - 1);
-            $reward->save(false, ['stock']);
-        }
-
-        $redemption = new BonusRedemption([
-            'user_id' => $userId,
-            'reward_id' => $reward->id,
-            'cost' => $reward->cost,
-            'code' => $code,
-            'status' => 'issued',
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-        $redemption->save(false);
-
-        Yii::$app->session->setFlash('success', $code
-            ? Yii::t('UabonusModule.base', 'Готово! Ваш промокод: {code}', ['code' => $code])
-            : Yii::t('UabonusModule.base', 'Готово! Винагороду активовано.'));
 
         return $this->redirect(['/uabonus/wallet/index']);
     }

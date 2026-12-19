@@ -46,17 +46,12 @@ class Module extends \humhub\components\Module
         return $this->getSettingsArray()[$key] ?? null;
     }
 
+    /**
+     * Вимкнення модуля не повинно видаляти бонусні баланси та історію.
+     * Дані зберігаються, щоб повторне ввімкнення не обнулило рахунки користувачів.
+     */
     public function disable()
     {
-        foreach ([
-            models\BonusTransaction::tableName(),
-            models\BonusRedemption::tableName(),
-            models\BonusReward::tableName(),
-            models\BonusPartner::tableName(),
-            models\BonusWallet::tableName(),
-        ] as $table) {
-            Yii::$app->db->createCommand()->delete($table)->execute();
-        }
         parent::disable();
     }
 }
