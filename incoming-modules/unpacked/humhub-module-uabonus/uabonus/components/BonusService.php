@@ -1,9 +1,9 @@
 <?php
-namespace humhub\\modules\\uabonus\\components;
+namespace humhub\modules\uabonus\components;
 
 use Yii;
-use humhub\\modules\\uabonus\\models\\BonusWallet;
-use humhub\\modules\\uabonus\\models\\BonusTransaction;
+use humhub\modules\uabonus\models\BonusWallet;
+use humhub\modules\uabonus\models\BonusTransaction;
 
 /**
  * Єдина точка нарахування/списання балів.
@@ -27,7 +27,7 @@ class BonusService
         $wallet = new BonusWallet(['user_id' => $userId, 'balance' => 0, 'lifetime_earned' => 0]);
         try {
             $wallet->save(false);
-        } catch (\\yii\\db\\IntegrityException $e) {
+        } catch (\yii\db\IntegrityException $e) {
             // Інший паралельний запит міг створити гаманець першим.
             $wallet = BonusWallet::findOne(['user_id' => $userId]);
             if ($wallet === null) {
@@ -94,7 +94,7 @@ class BonusService
     {
         $record = self::write($userId, -abs($amount), $source, $meta, true);
         if ($record === null) {
-            throw new \\RuntimeException(Yii::t('UabonusModule.base', 'Не вдалося провести списання бонусів.'));
+            throw new \RuntimeException(Yii::t('UabonusModule.base', 'Не вдалося провести списання бонусів.'));
         }
         return $record;
     }
@@ -108,7 +108,7 @@ class BonusService
             self::wallet($userId);
             $wallet = BonusWallet::find()->where(['user_id' => $userId])->forUpdate()->one();
             if ($wallet === null) {
-                throw new \\RuntimeException('Не вдалося відкрити бонусний гаманець.');
+                throw new \RuntimeException('Не вдалося відкрити бонусний гаманець.');
             }
 
             // Повторний callback HumHub для того самого допису/коментаря/лайка — без дубля.
@@ -127,7 +127,7 @@ class BonusService
 
             $newBalance = round((float)$wallet->balance + $amount, 2);
             if ($newBalance < 0) {
-                throw new \\RuntimeException(Yii::t('UabonusModule.base', 'Недостатньо бонусів на рахунку.'));
+                throw new \RuntimeException(Yii::t('UabonusModule.base', 'Недостатньо бонусів на рахунку.'));
             }
 
             $wallet->balance = $newBalance;
@@ -135,7 +135,7 @@ class BonusService
                 $wallet->lifetime_earned = round((float)$wallet->lifetime_earned + $amount, 2);
             }
             if (!$wallet->save(false)) {
-                throw new \\RuntimeException('Не вдалося зберегти бонусний баланс.');
+                throw new \RuntimeException('Не вдалося зберегти бонусний баланс.');
             }
 
             $record = new BonusTransaction([
@@ -150,12 +150,12 @@ class BonusService
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
             if (!$record->save(false)) {
-                throw new \\RuntimeException('Не вдалося зберегти історію бонусної операції.');
+                throw new \RuntimeException('Не вдалося зберегти історію бонусної операції.');
             }
 
             $tx->commit();
             return $record;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             if ($tx->isActive) {
                 $tx->rollBack();
             }
