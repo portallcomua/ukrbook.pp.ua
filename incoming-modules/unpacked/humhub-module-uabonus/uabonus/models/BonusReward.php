@@ -18,10 +18,17 @@ class BonusReward extends ActiveRecord
             [['stock'],'integer','min'=>0],
             [['status'],'in','range'=>[0,1]],
             [['type'],'in','range'=>[self::TYPE_INTERNAL,self::TYPE_PROMO]],
+            [['type'],'validateActiveRewardType'],
             [['image_url'],'url','defaultScheme'=>'https','skipOnEmpty'=>true],
             [['partner_id'],'validatePromoPartner'],
             [['promo_codes'],'validatePromoCodes'],
         ];
+    }
+    public function validateActiveRewardType($attribute)
+    {
+        if ($this->status && $this->type === self::TYPE_INTERNAL) {
+            $this->addError($attribute,Yii::t('UabonusModule.base','Внутрішні винагороди поки недоступні: їхній ефект ще не реалізовано. Використовуйте партнерські промокоди.'));
+        }
     }
     public function validatePromoPartner($attribute)
     {
@@ -81,6 +88,7 @@ class BonusReward extends ActiveRecord
     {
         if (!$this->status || ($this->stock!==null && (int)$this->stock<=0)) return false;
         if ($this->type===self::TYPE_PROMO) return $this->partner!==null && (int)$this->partner->status===1 && count($this->normalizedPromoCodes())>0;
-        return $this->type===self::TYPE_INTERNAL;
+        // Не продаємо внутрішні переваги, доки їхній фактичний ефект не реалізований.
+        return false;
     }
 }
