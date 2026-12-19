@@ -33,11 +33,12 @@ class Events
             $cfg=BonusService::settings();
             if (($cfg['pointsPerLikeReceived'] ?? 0)<=0) return;
             $likerId=(int)($addon->created_by ?? $addon->createdBy->id ?? 0);
-            if (!$likerId || !method_exists($addon,'getSource')) return;
-            $target=$addon->getSource();
+            if (!$likerId || !method_exists($addon,'getContentOwnerObject')) return;
+            // HumHub 1.19.6 exposes the liked object through getContentOwnerObject().
+            $target=$addon->getContentOwnerObject();
             if (!$target) return;
-            $authorId=(int)($target->created_by ?? $target->createdBy->id ?? $target->content->created_by ?? $target->content->createdBy->id ?? 0);
-            $targetId=(int)($target->id ?? $target->content->id ?? 0);
+            $authorId=(int)($target->created_by ?? $target->createdBy->id ?? 0);
+            $targetId=(int)($target->id ?? 0);
             if (!$authorId || !$targetId || $authorId===$likerId) return;
             // Ключ складається з цілі та автора лайка: зняття/повторне натискання не дасть дубль.
             BonusService::credit($authorId,(float)$cfg['pointsPerLikeReceived'],'like_received',[
