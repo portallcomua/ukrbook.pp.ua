@@ -13,14 +13,16 @@ jobs:
       - name: Validate PHP syntax
         run: find incoming-modules/unpacked/ua-backup/ua-backup -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Validate module metadata
-        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/ua-backup/ua-backup/module.json"), true); if (!$m || $m["id"] !== "ua-backup") exit(1);'
+        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/ua-backup/ua-backup/module.json"), true); if (!$m || $m["id"] !== "ua-backup" || empty($m["version"])) exit(1);'
       - name: Build install ZIP
         run: |
+          VERSION=$(php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/ua-backup/ua-backup/module.json"), true); echo $m["version"];')
           cd incoming-modules/unpacked/ua-backup
-          zip -r ../../../ua-backup-1.0.0.zip ua-backup
-      - uses: actions/upload-artifact@v4
+          zip -r "../../../ua-backup-$VERSION.zip" ua-backup
+      - name: Upload package
+        uses: actions/upload-artifact@v4
         with:
-          name: ua-backup-1.0.0
-          path: ua-backup-1.0.0.zip
+          name: ua-backup-1.1.0
+          path: ua-backup-1.1.0.zip
           if-no-files-found: error
           retention-days: 30
