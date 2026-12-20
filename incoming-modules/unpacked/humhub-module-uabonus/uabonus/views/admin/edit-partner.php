@@ -1,4 +1,4 @@
-<?php use yii\\bootstrap5\\ActiveForm; use yii\\helpers\\Html; ?>
+<?php use yii\bootstrap5\ActiveForm; use yii\helpers\Html; ?>
 <div class="panel panel-default"><div class="panel-body">
   <?= $this->render('_nav') ?>
   <h4><?= $model->isNewRecord ? Yii::t('UabonusModule.base', 'Новий партнер') : Yii::t('UabonusModule.base', 'Редагування партнера') ?></h4>
