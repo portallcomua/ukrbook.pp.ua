@@ -1,0 +1,43 @@
+name: Package UKRBook Core module
+
+on:
+  push:
+    branches:
+      - fix/ukrbook-dashboard-root-composer
+    paths:
+      - 'incoming-modules/UKRBook_Master_Pack_v0.2/01_module_ukrbook_core/ukrbook-core/**'
+      - '.github/workflows/package-ukrbook-core.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'incoming-modules/UKRBook_Master_Pack_v0.2/01_module_ukrbook_core/ukrbook-core/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate module
+        run: |
+          MODULE="incoming-modules/UKRBook_Master_Pack_v0.2/01_module_ukrbook_core/ukrbook-core"
+          find "$MODULE" -name '*.php' -print0 | xargs -0 -n1 php -l
+          python -m json.tool "$MODULE/module.json" > /dev/null
+          grep -q "getPathInfo" "$MODULE/Events.php"
+          grep -q "response->redirect('/', 301)" "$MODULE/Events.php"
+      - name: Build install ZIP
+        run: |
+          mkdir -p dist
+          cd incoming-modules/UKRBook_Master_Pack_v0.2/01_module_ukrbook_core
+          zip -qr "$GITHUB_WORKSPACE/dist/ukrbook-core-0.1.1.zip" ukrbook-core
+          unzip -t "$GITHUB_WORKSPACE/dist/ukrbook-core-0.1.1.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ukrbook-core-0.1.1
+          path: dist/ukrbook-core-0.1.1.zip
+          if-no-files-found: error
+          retention-days: 30
