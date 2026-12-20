@@ -8,6 +8,6 @@
     <?= $form->field($model, 'contact') ?>
     <?= $form->field($model, 'description')->textarea(['rows' => 4]) ?>
     <?= $form->field($model, 'status')->checkbox() ?>
-    <?= Button::save()->submit() ?>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Зберегти</button>
   <?php ActiveForm::end(); ?>
 </div></div>
