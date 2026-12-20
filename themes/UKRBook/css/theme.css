@@ -269,6 +269,9 @@ footer, #footer, .footer {
 }
 footer a, #footer a, .footer a { color: var(--ukrbook-blue); }
 
+/* Hide the global footer language selector as requested. */
+.language-chooser { display: none !important; }
+
 /* Accessibility */
 a:focus-visible, button:focus-visible, input:focus-visible,
 textarea:focus-visible, select:focus-visible {
