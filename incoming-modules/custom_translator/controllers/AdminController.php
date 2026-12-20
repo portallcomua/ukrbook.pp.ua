@@ -4,7 +4,6 @@ namespace humhub\modules\custom_translator\controllers;
 
 use Yii;
 use yii\web\Response;
-use yii\web\UploadedFile;
 use humhub\modules\admin\components\Controller;
 
 class AdminController extends Controller
@@ -235,19 +234,20 @@ class AdminController extends Controller
 
     private function translateViaGoogle($text)
     {
-        $url = 'https://googleapis.com' . $this->targetLang . '&dt=t&q=' . urlencode($text);
+        $url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' . rawurlencode($this->targetLang) . '&dt=t&q=' . rawurlencode($text);
 
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
             CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
         ]);
         $response = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($code !== 200 || !$response) {
+        if ($code < 200 || $code >= 300 || !$response) {
             return false;
         }
 
@@ -288,22 +288,24 @@ class AdminController extends Controller
 ],
 'temperature' => 0.2
 ];
-$ch = curl_init('openrouter.ai');
+$ch = curl_init('https://openrouter.ai/api/v1/chat/completions');
 curl_setopt_array($ch, [
 CURLOPT_RETURNTRANSFER => true,
 CURLOPT_POST => true,
-CURLOPT_TIMEOUT => 20,
+CURLOPT_CONNECTTIMEOUT => 8,
+    CURLOPT_TIMEOUT => 30,
 CURLOPT_HTTPHEADER => [
 'Authorization: Bearer ' . $apiKey,
 'Content-Type: application/json',
 'HTTP-Referer: ' . Yii::$app->request->hostInfo,
+'X-Title: HumHub Custom Translator',
 ],
 CURLOPT_POSTFIELDS => json_encode($payload)
 ]);
 $response = curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
-if ($code !== 200 || !$response) {
+if ($code < 200 || $code >= 300 || !$response) {
 return false;
 }
 $json = json_decode($response, true);
