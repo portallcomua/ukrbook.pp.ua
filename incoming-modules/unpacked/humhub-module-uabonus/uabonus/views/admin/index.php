@@ -1,5 +1,4 @@
 <?php
-use humhub\widgets\Button;
 use yii\bootstrap5\ActiveForm;
 ?>
 <div class="panel panel-default">
@@ -21,7 +20,7 @@ use yii\bootstrap5\ActiveForm;
         <hr>
         <?= $form->field($model, 'currencyName') ?>
         <?= $form->field($model, 'pointsPerUah') ?>
-        <?= Button::save()->submit() ?>
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Зберегти</button>
     <?php ActiveForm::end(); ?>
   </div>
 </div>

@@ -1,0 +1,69 @@
+name: Package Custom Translator
+
+on:
+  push:
+    paths:
+      - "incoming-modules/custom_translator/**"
+      - ".github/workflows/package-custom-translator.yml"
+  pull_request:
+    paths:
+      - "incoming-modules/custom_translator/**"
+      - ".github/workflows/package-custom-translator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: curl, mbstring
+          coverage: none
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find incoming-modules/custom_translator -type f -name '*.php' -print0 \
+            | xargs -0 -r -n1 php -l
+
+      - name: Validate module metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r '
+            $file = "incoming-modules/custom_translator/module.json";
+            $data = json_decode(file_get_contents($file), true);
+            if (!is_array($data) || ($data["id"] ?? "") !== "custom_translator" || empty($data["version"])) {
+                fwrite(STDERR, "Invalid Custom Translator module.json\n");
+                exit(1);
+            }
+            echo "Custom Translator " . $data["version"] . " metadata OK\n";
+          '
+
+      - name: Build installable ZIP
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(php -r '$m=json_decode(file_get_contents("incoming-modules/custom_translator/module.json"), true); echo $m["version"];')"
+          mkdir -p dist
+          (cd incoming-modules/custom_translator && zip -qr "$GITHUB_WORKSPACE/dist/custom-translator-$VERSION.zip" .)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          unzip -l "dist/custom-translator-$VERSION.zip"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-translator-${{ steps.package.outputs.version }}
+          path: dist/custom-translator-${{ steps.package.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 30

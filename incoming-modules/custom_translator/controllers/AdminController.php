@@ -4,7 +4,6 @@ namespace humhub\modules\custom_translator\controllers;
 
 use Yii;
 use yii\web\Response;
-use yii\web\UploadedFile;
 use humhub\modules\admin\components\Controller;
 
 class AdminController extends Controller
@@ -14,9 +13,10 @@ class AdminController extends Controller
     private function getOverrideDir()
     {
         $dir = Yii::getAlias('@app/config/messages/' . $this->targetLang);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Не вдалося створити каталог українського перекладу.');
         }
+
         return $dir;
     }
 
@@ -24,34 +24,35 @@ class AdminController extends Controller
     {
         $categories = [];
 
-        // 1. Ядро HumHub
         $coreEn = Yii::getAlias('@humhub/messages/en');
         if (is_dir($coreEn)) {
             foreach (glob($coreEn . '/*.php') as $file) {
-                $cat = basename($file, '.php');
-                $categories[$cat][] = [
+                $category = basename($file, '.php');
+                $categories[$category][] = [
                     'en' => $file,
-                    'sys_uk' => Yii::getAlias("@humhub/messages/{$this->targetLang}/{$cat}.php"),
+                    'sys_uk' => Yii::getAlias("@humhub/messages/{$this->targetLang}/{$category}.php"),
                 ];
             }
         }
 
-        // 2. Встановлені модулі
         $modulesDir = Yii::getAlias('@app/modules');
         if (is_dir($modulesDir)) {
-            foreach (scandir($modulesDir) as $mod) {
-                if ($mod === '.' || $mod === '..' || $mod === 'custom_translator') {
+            foreach (scandir($modulesDir) as $module) {
+                if ($module === '.' || $module === '..' || $module === 'custom_translator') {
                     continue;
                 }
-                $modEn = "{$modulesDir}/{$mod}/messages/en";
-                if (is_dir($modEn)) {
-                    foreach (glob($modEn . '/*.php') as $file) {
-                        $cat = basename($file, '.php');
-                        $categories[$cat][] = [
-                            'en' => $file,
-                            'sys_uk' => "{$modulesDir}/{$mod}/messages/{$this->targetLang}/{$cat}.php",
-                        ];
-                    }
+
+                $moduleEn = $modulesDir . '/' . $module . '/messages/en';
+                if (!is_dir($moduleEn)) {
+                    continue;
+                }
+
+                foreach (glob($moduleEn . '/*.php') as $file) {
+                    $category = basename($file, '.php');
+                    $categories[$category][] = [
+                        'en' => $file,
+                        'sys_uk' => $modulesDir . '/' . $module . '/messages/' . $this->targetLang . '/' . $category . '.php',
+                    ];
                 }
             }
         }
@@ -62,42 +63,40 @@ class AdminController extends Controller
 
     private function getCategoryStrings($category, $allCategories)
     {
-        $enStrings = [];
-        $sysUkStrings = [];
+        $english = [];
+        $systemUkrainian = [];
 
-        if (isset($allCategories[$category])) {
-            foreach ($allCategories[$category] as $paths) {
-                if (file_exists($paths['en'])) {
-                    $data = require $paths['en'];
-                    if (is_array($data)) {
-                        $enStrings = array_merge($enStrings, $data);
-                    }
+        foreach ($allCategories[$category] ?? [] as $paths) {
+            if (is_file($paths['en'])) {
+                $data = require $paths['en'];
+                if (is_array($data)) {
+                    $english = array_merge($english, $data);
                 }
-                if (file_exists($paths['sys_uk'])) {
-                    $data = require $paths['sys_uk'];
-                    if (is_array($data)) {
-                        $sysUkStrings = array_merge($sysUkStrings, $data);
-                    }
+            }
+
+            if (is_file($paths['sys_uk'])) {
+                $data = require $paths['sys_uk'];
+                if (is_array($data)) {
+                    $systemUkrainian = array_merge($systemUkrainian, $data);
                 }
             }
         }
 
         $overrideFile = $this->getOverrideDir() . '/' . $category . '.php';
-        $customStrings = file_exists($overrideFile) ? (require $overrideFile) : [];
-        if (!is_array($customStrings)) {
-            $customStrings = [];
+        $custom = is_file($overrideFile) ? require $overrideFile : [];
+        if (!is_array($custom)) {
+            $custom = [];
         }
 
         $result = [];
-        // Якщо у файлі EN масив числовий, беремо значення як ключ (стандарт Yii2/HumHub)
-        foreach ($enStrings as $k => $v) {
-            $key = is_int($k) ? $v : $k;
-            $sourceText = ($v !== '' && !is_int($k)) ? $v : $key;
+        foreach ($english as $key => $value) {
+            $stringKey = is_int($key) ? $value : $key;
+            $source = ($value !== '' && !is_int($key)) ? $value : $stringKey;
 
-            $result[$key] = [
-                'source' => $sourceText,
-                'sys_uk' => $sysUkStrings[$key] ?? '',
-                'custom' => $customStrings[$key] ?? '',
+            $result[$stringKey] = [
+                'source' => $source,
+                'sys_uk' => $systemUkrainian[$stringKey] ?? '',
+                'custom' => $custom[$stringKey] ?? '',
             ];
         }
 
@@ -106,78 +105,52 @@ class AdminController extends Controller
 
     public function actionIndex()
     {
-        $allCategories = $this->scanAllCategories();
-        $categoryList = array_keys($allCategories);
-
-        $selectedCategory = Yii::$app->request->get('category', in_array('base', $categoryList) ? 'base' : ($categoryList[0] ?? ''));
-        $search = trim(Yii::$app->request->get('search', ''));
-        $filter = Yii::$app->request->get('filter', 'all'); // all, untranslated, custom
-
-        $items = $selectedCategory ? $this->getCategoryStrings($selectedCategory, $allCategories) : [];
-
-        $filtered = [];
-        foreach ($items as $key => $row) {
-            $currentVal = $row['custom'] !== '' ? $row['custom'] : $row['sys_uk'];
-
-            if ($filter === 'untranslated' && $currentVal !== '') {
-                continue;
-            }
-            if ($filter === 'custom' && $row['custom'] === '') {
-                continue;
-            }
-            if ($search !== '') {
-                $haystack = mb_strtolower($key . ' ' . $row['source'] . ' ' . $row['sys_uk'] . ' ' . $row['custom']);
-                if (mb_strpos($haystack, mb_strtolower($search)) === false) {
-                    continue;
-                }
-            }
-
-            $filtered[$key] = $row;
+        $categories = $this->scanAllCategories();
+        $categoryList = array_keys($categories);
+        $selectedCategory = Yii::$app->request->get(
+            'category',
+            in_array('base', $categoryList, true) ? 'base' : ($categoryList[0] ?? '')
+        );
+        if (!in_array($selectedCategory, $categoryList, true)) {
+            $selectedCategory = $categoryList[0] ?? '';
         }
 
-        $module = $this->module;
-        $aiProvider = $module->settings->get('aiProvider', 'google');
-        $openRouterKey = $module->settings->get('openRouterKey', '');
-        $openRouterModel = $module->settings->get('openRouterModel', 'google/gemini-2.0-flash-exp:free');
+        $search = trim((string) Yii::$app->request->get('search', ''));
+        $items = $selectedCategory ? $this->getCategoryStrings($selectedCategory, $categories) : [];
+
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+            foreach ($items as $key => $row) {
+                $haystack = mb_strtolower($key . ' ' . $row['source'] . ' ' . $row['sys_uk'] . ' ' . $row['custom']);
+                if (mb_strpos($haystack, $needle) === false) {
+                    unset($items[$key]);
+                }
+            }
+        }
 
         return $this->render('index', [
             'categoryList' => $categoryList,
             'selectedCategory' => $selectedCategory,
-            'items' => $filtered,
+            'items' => $items,
             'totalCount' => count($items),
             'search' => $search,
-            'filter' => $filter,
-            'aiProvider' => $aiProvider,
-            'openRouterKey' => $openRouterKey,
-            'openRouterModel' => $openRouterModel,
         ]);
-    }
-
-    public function actionSaveSettings()
-    {
-        Yii::$app->response->format = Response::FORMAT_JSON;
-        $module = $this->module;
-        $module->settings->set('aiProvider', Yii::$app->request->post('aiProvider', 'google'));
-        $module->settings->set('openRouterKey', trim(Yii::$app->request->post('openRouterKey', '')));
-        $module->settings->set('openRouterModel', trim(Yii::$app->request->post('openRouterModel', 'google/gemini-2.0-flash-exp:free')));
-
-        return ['success' => true];
     }
 
     public function actionSaveString()
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
-        $category = basename(Yii::$app->request->post('category', ''));
-        $key = Yii::$app->request->post('key', '');
-        $value = Yii::$app->request->post('value', '');
+        $category = (string) Yii::$app->request->post('category', '');
+        $key = (string) Yii::$app->request->post('key', '');
+        $value = (string) Yii::$app->request->post('value', '');
 
-        if ($category === '' || $key === '') {
-            return ['success' => false, 'error' => 'Некоректні дані'];
+        if ($category === '' || basename($category) !== $category || !preg_match('/^[A-Za-z0-9_-]+$/', $category) || $key === '') {
+            return ['success' => false, 'error' => 'Некоректні дані перекладу.'];
         }
 
         $file = $this->getOverrideDir() . '/' . $category . '.php';
-        $data = file_exists($file) ? (require $file) : [];
+        $data = is_file($file) ? require $file : [];
         if (!is_array($data)) {
             $data = [];
         }
@@ -189,10 +162,11 @@ class AdminController extends Controller
         }
 
         $content = "<?php\nreturn " . var_export($data, true) . ";\n";
-        file_put_contents($file, $content);
+        if (file_put_contents($file, $content, LOCK_EX) === false) {
+            return ['success' => false, 'error' => 'Не вдалося записати файл перекладу.'];
+        }
 
         Yii::$app->cache->flush();
-
         return ['success' => true];
     }
 
@@ -200,34 +174,34 @@ class AdminController extends Controller
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
-        $text = Yii::$app->request->post('text', '');
-        $provider = Yii::$app->request->post('provider', 'google');
-
+        $text = trim((string) Yii::$app->request->post('text', ''));
         if ($text === '') {
-            return ['success' => false, 'error' => 'Порожній текст'];
+            return ['success' => false, 'error' => 'Немає тексту для перекладу.'];
         }
 
-        // Захист змінних вигляду {displayName}, {0}, %s
+        if (strlen($text) > 15000) {
+            return ['success' => false, 'error' => 'Текст завеликий для одного запиту Google Translate.'];
+        }
+
+        // Keep HumHub/Yii placeholders unchanged during translation.
         $placeholders = [];
-        $protectedText = preg_replace_callback('/(\{[a-zA-Z0-9_]+\}|%[sd])/', function ($m) use (&$placeholders) {
-            $token = '[[VAR_' . count($placeholders) . ']]';
-            $placeholders[$token] = $m[0];
-            return $token;
-        }, $text);
+        $protectedText = preg_replace_callback(
+            '/(\{[a-zA-Z0-9_]+\}|%[sd])/',
+            function ($match) use (&$placeholders) {
+                $token = '[[VAR_' . count($placeholders) . ']]';
+                $placeholders[$token] = $match[0];
+                return $token;
+            },
+            $text
+        );
 
-        if ($provider === 'openrouter') {
-            $translated = $this->translateViaOpenRouter($protectedText);
-        } else {
-            $translated = $this->translateViaGoogle($protectedText);
-        }
-
+        $translated = $this->translateViaGoogle($protectedText);
         if ($translated === false) {
-            return ['success' => false, 'error' => 'Помилка запиту до сервісу перекладу. Перевірте ключ API або з’єднання.'];
+            return ['success' => false, 'error' => 'Google Translate зараз недоступний. Спробуйте пізніше.'];
         }
 
-        // Відновлення змінних
-        foreach ($placeholders as $token => $originalVar) {
-            $translated = str_ireplace($token, $originalVar, $translated);
+        foreach ($placeholders as $token => $original) {
+            $translated = str_ireplace($token, $original, $translated);
         }
 
         return ['success' => true, 'translation' => trim($translated)];
@@ -235,130 +209,51 @@ class AdminController extends Controller
 
     private function translateViaGoogle($text)
     {
-        $url = 'https://googleapis.com' . $this->targetLang . '&dt=t&q=' . urlencode($text);
+        if (!function_exists('curl_init')) {
+            Yii::error('PHP cURL extension is not available.', 'custom_translator');
+            return false;
+        }
 
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        $url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl='
+            . rawurlencode($this->targetLang) . '&dt=t&q=' . rawurlencode($text);
+
+        $curl = curl_init($url);
+        if ($curl === false) {
+            return false;
+        }
+
+        curl_setopt_array($curl, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 10,
-            CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; HumHubGoogleTranslator/1.0)',
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
-        $response = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
-        if ($code !== 200 || !$response) {
+        $response = curl_exec($curl);
+        $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($curl);
+        curl_close($curl);
+
+        if ($response === false || $httpCode < 200 || $httpCode >= 300) {
+            Yii::warning('Google Translate request failed: ' . $curlError . ' (HTTP ' . $httpCode . ')', 'custom_translator');
             return false;
         }
 
         $json = json_decode($response, true);
         if (!isset($json[0]) || !is_array($json[0])) {
+            Yii::warning('Google Translate returned an unexpected response.', 'custom_translator');
             return false;
         }
 
-        $out = '';
+        $translation = '';
         foreach ($json[0] as $part) {
-            if (isset($part[0])) {
-                $out .= $part[0];
+            if (isset($part[0]) && is_string($part[0])) {
+                $translation .= $part[0];
             }
         }
-        return $out;
+
+        return $translation !== '' ? $translation : false;
     }
-
-    private function translateViaOpenRouter($text)
-    {
-        $apiKey = $this->module->settings->get('openRouterKey', '');
-        $model = $this->module->settings->get('openRouterModel', 'google/gemini-2.0-flash-exp:free');
-
-        if ($apiKey === '') {
-            return false;
-        }
-
-        $payload = [
-            'model' => $model,
-            'messages' => [
-                [
-                    'role' => 'system',
-                    'content' => 'Ти професійний локалізатор інтерфейсу соцмережі HumHub українською мовою. Перекладай "Space" як "Простір", "Stream" як "Стрічка". Зберігай маркери типу [[VAR_0]] без жодних змін. Відповідай ТІЛЬКИ перекладеним текстом без лапок і пояснень.'
-                ],
-                [
-                    'role' => 'user',
-                    'content' => $text
-                ]
-],
-'temperature' => 0.2
-];
-$ch = curl_init('openrouter.ai');
-curl_setopt_array($ch, [
-CURLOPT_RETURNTRANSFER => true,
-CURLOPT_POST => true,
-CURLOPT_TIMEOUT => 20,
-CURLOPT_HTTPHEADER => [
-'Authorization: Bearer ' . $apiKey,
-'Content-Type: application/json',
-'HTTP-Referer: ' . Yii::$app->request->hostInfo,
-],
-CURLOPT_POSTFIELDS => json_encode($payload)
-]);
-$response = curl_exec($ch);
-$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-if ($code !== 200 || !$response) {
-return false;
-}
-$json = json_decode($response, true);
-return $json['choices'][0]['message']['content'] ?? false;
-}
-public function actionExport()
-{
-$dir = $this->getOverrideDir();
-$exportData = [
-'humhub_version' => Yii::$app->version,
-'lang' => $this->targetLang,
-'exported_at' => date('Y-m-d H:i:s'),
-'categories' => []
-];
-foreach (glob($dir . '/*.php') as $file) {
-$cat = basename($file, '.php');
-$data = require $file;
-if (is_array($data) && !empty($data)) {
-$exportData['categories'][$cat] = $data;
-}
-}
-$json = json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-return Yii::$app->response->sendContentAsFile($json, 'humhub-uk-translation-' . date('Y-m-d') . '.json', [
-'mimeType' => 'application/json'
-]);
-}
-public function actionImport()
-{
-if (Yii::$app->request->isPost && isset($_FILES['import_file'])) {
-$tmpName = $_FILES['import_file']['tmp_name'];
-if (is_uploaded_file($tmpName)) {
-$content = file_get_contents($tmpName);
-$json = json_decode($content, true);
-if (isset($json['categories']) && is_array($json['categories'])) {
-$dir = $this->getOverrideDir();
-foreach ($json['categories'] as $cat => $strings) {
-$safeCat = basename($cat);
-if (!is_array($strings)) {
-continue;
-}
-$file = $dir . '/' . $safeCat . '.php';
-$existing = file_exists($file) ? (require $file) : [];
-if (!is_array($existing)) {
-$existing = [];
-}
-$merged = array_merge($existing, $strings);
-file_put_contents($file, "<?php\nreturn " . var_export($merged, true) . ";\n");
-}
-Yii::$app->cache->flush();
-Yii::$app->session->setFlash('data-saved', 'Переклад успішно імпортовано!');
-} else {
-Yii::$app->session->setFlash('error', 'Невірний формат JSON-файлу.');
-}
-}
-}
-return $this->redirect(['index']);
-}
 }
