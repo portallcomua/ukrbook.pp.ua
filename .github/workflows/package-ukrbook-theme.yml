@@ -17,25 +17,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate theme package
+      - name: Validate HumHub 1.18+ theme structure
         run: |
           test -f themes/UKRBook/theme.json
           test -f themes/UKRBook/config.php
-          test -f themes/UKRBook/css/theme.css
+          test -f themes/UKRBook/scss/variables.scss
+          test -f themes/UKRBook/scss/build.scss
+          test -f themes/UKRBook/scss/_ukrbook.scss
           php -l themes/UKRBook/config.php
           python -m json.tool themes/UKRBook/theme.json > /dev/null
-          grep -q -- '--ukrbook-logo-height' themes/UKRBook/css/theme.css
+          grep -q 'baseTheme' themes/UKRBook/scss/variables.scss
+          grep -q -- '--ukrbook-logo-height' themes/UKRBook/scss/_ukrbook.scss
 
       - name: Create installable ZIP
         run: |
           mkdir -p dist
           cd themes
-          zip -r ../dist/UKRBook-HumHub-Theme-1.1.1.zip UKRBook
+          zip -r ../dist/UKRBook-HumHub-Theme-1.1.2.zip UKRBook
 
       - name: Upload theme ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UKRBook-HumHub-Theme-1.1.1
-          path: dist/UKRBook-HumHub-Theme-1.1.1.zip
+          name: UKRBook-HumHub-Theme-1.1.2
+          path: dist/UKRBook-HumHub-Theme-1.1.2.zip
           if-no-files-found: error
           retention-days: 30
