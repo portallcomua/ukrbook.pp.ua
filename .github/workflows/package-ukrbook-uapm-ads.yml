@@ -1,0 +1,39 @@
+name: Package UKRBook UAPM Ads module
+
+on:
+  push:
+    branches:
+      - feature/ukrbook-uapm-ads-renderer
+    paths:
+      - 'incoming-modules/unpacked/ukrbook-uapm-ads/uapmads/**'
+      - '.github/workflows/package-ukrbook-uapm-ads.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'incoming-modules/unpacked/ukrbook-uapm-ads/uapmads/**'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP syntax
+        run: |
+          find incoming-modules/unpacked/ukrbook-uapm-ads/uapmads -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate JavaScript syntax
+        run: node --check incoming-modules/unpacked/ukrbook-uapm-ads/uapmads/resources/js/uapm-ads.js
+      - name: Validate module metadata
+        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/ukrbook-uapm-ads/uapmads/module.json"), true, 512, JSON_THROW_ON_ERROR); if (($m["id"] ?? "") !== "uapmads" || ($m["version"] ?? "") !== "0.1.0") { fwrite(STDERR, "Invalid UAPM Ads module metadata".PHP_EOL); exit(1); }'
+      - name: Build install ZIP
+        run: |
+          cd incoming-modules/unpacked/ukrbook-uapm-ads
+          zip -qr "$GITHUB_WORKSPACE/uapmads-0.1.0.zip" uapmads
+          unzip -t "$GITHUB_WORKSPACE/uapmads-0.1.0.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uapmads-0.1.0
+          path: uapmads-0.1.0.zip
+          if-no-files-found: error
+          retention-days: 30
