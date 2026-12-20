@@ -1,6 +1,6 @@
 /*
  * UKRBook — Ukrainian community theme for HumHub
- * Version: 1.1.0
+ * Version: 1.1.1
  *
  * Visual system: Ukrainian blue, restrained sunflower accents, calm surfaces,
  * strong readability and responsive layouts. Core HumHub templates are kept.
@@ -67,7 +67,7 @@ a:hover, a:focus { color: var(--ukrbook-blue-dark); }
     max-height: var(--ukrbook-logo-height);
     height: auto;
     width: auto;
-    max-width: min(100%, 280px);
+    max-width: min(100%, 320px);
     object-fit: contain;
     vertical-align: middle;
 }
@@ -286,7 +286,7 @@ textarea:focus-visible, select:focus-visible {
     .navbar-brand img,
     #topbar-first .logo img {
         max-height: var(--ukrbook-logo-height-mobile);
-        max-width: 210px;
+        max-width: 240px;
     }
     .panel, .wall-entry, .modal-content, .card { border-radius: 13px; }
     .wall-entry { margin-bottom: 13px; }
