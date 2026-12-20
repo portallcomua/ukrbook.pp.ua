@@ -1,6 +1,6 @@
 <?php
-use yii\\bootstrap5\\ActiveForm;
-use yii\\helpers\\Html;
+use yii\bootstrap5\ActiveForm;
+use yii\helpers\Html;
 ?>
 <div class="panel panel-default">
   <div class="panel-heading"><?= Yii::t('UabonusModule.base', 'Мовні бонуси — налаштування') ?></div>
