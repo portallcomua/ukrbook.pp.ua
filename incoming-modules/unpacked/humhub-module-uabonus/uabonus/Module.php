@@ -1,43 +1,34 @@
 <?php
 namespace humhub\modules\uabonus;
 
-use Yii;
 use yii\helpers\Url;
 
 /**
  * Модуль "Мовні бонуси".
- * Усі правила нарахування налаштовуються в адмінці — у коді лише дефолти.
+ * Правила нарахування налаштовуються в адмінці; штучних денних і місячних
+ * обмежень на заробіток користувачів немає.
  */
 class Module extends \humhub\components\Module
 {
     public $resourcesPath = 'resources';
 
-    /** @return string URL сторінки налаштувань в адмінці */
     public function getConfigUrl()
     {
         return Url::to(['/uabonus/admin/index']);
     }
 
-    /** Значення за замовчуванням; реальні беруться з налаштувань модуля. */
     public function getSettingsArray(): array
     {
         $s = $this->settings;
         return [
-            // Нарахування
-            'pointsPerPost'        => (float)$s->get('pointsPerPost', 5),
-            'pointsPerComment'     => (float)$s->get('pointsPerComment', 1),
-            'pointsPerLikeReceived'=> (float)$s->get('pointsPerLikeReceived', 0.5),
-            // Мовний поріг: мінімальний відсоток української, щоб нарахувати
-            'minUaRatio'           => (float)$s->get('minUaRatio', 70),
-            // Пропорційне нарахування: бали * (відсоток укр / 100)
-            'proportional'         => (bool)$s->get('proportional', true),
-            'minChars'             => (int)$s->get('minChars', 30),
-            // Ліміти
-            'dailyLimit'           => (float)$s->get('dailyLimit', 50),
-            'monthlyLimit'         => (float)$s->get('monthlyLimit', 800),
-            // Економіка
-            'currencyName'         => $s->get('currencyName', 'бонуси'),
-            'pointsPerUah'         => (float)$s->get('pointsPerUah', 10), // 10 балів = 1 грн знижки
+            'pointsPerPost'         => (float)$s->get('pointsPerPost', 5),
+            'pointsPerComment'      => (float)$s->get('pointsPerComment', 1),
+            'pointsPerLikeReceived' => (float)$s->get('pointsPerLikeReceived', 0.5),
+            'minUaRatio'            => (float)$s->get('minUaRatio', 70),
+            'proportional'          => (bool)$s->get('proportional', true),
+            'minChars'              => (int)$s->get('minChars', 30),
+            'currencyName'          => $s->get('currencyName', 'бонуси'),
+            'pointsPerUah'          => (float)$s->get('pointsPerUah', 10),
         ];
     }
 
@@ -46,17 +37,4 @@ class Module extends \humhub\components\Module
         return $this->getSettingsArray()[$key] ?? null;
     }
 
-    public function disable()
-    {
-        foreach ([
-            models\BonusTransaction::tableName(),
-            models\BonusRedemption::tableName(),
-            models\BonusReward::tableName(),
-            models\BonusPartner::tableName(),
-            models\BonusWallet::tableName(),
-        ] as $table) {
-            Yii::$app->db->createCommand()->delete($table)->execute();
-        }
-        parent::disable();
-    }
 }

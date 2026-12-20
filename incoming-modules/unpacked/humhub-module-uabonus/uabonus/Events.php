@@ -12,13 +12,37 @@ class Events
     {
         $record = $event->sender;
         try {
-            $user = $record->content->createdBy ?? null;
-            if ($user === null) return;
-            $text = method_exists($record, 'getContentDescription')
-                ? (string)$record->getContentDescription()
-                : (string)($record->message ?? '');
-            if ($text === '') return;
-            BonusService::awardForText($user->id, $text, 'post', $record->id, get_class($record));
+            // У HumHub 1.19 автор зберігається в пов'язаному Content.
+            $content = $record->content ?? null;
+            $userId = $content->created_by ?? $record->created_by ?? null;
+            if (!$userId) {
+                $userId = $content->createdBy->id ?? null;
+            }
+            if (!$userId) {
+                Yii::warning('uabonus: пропущено допис без визначеного автора (' . get_class($record) . ', ID ' . ($record->id ?? 'n/a') . ').', 'uabonus');
+                return;
+            }
+
+            // getContentDescription() у HumHub Post повертає ЛИШЕ title,
+            // якщо заголовок заданий. Тому для дописів аналізуємо саме message
+            // разом із title, а description використовуємо як запасний варіант
+            // для інших типів контенту.
+            $title = trim((string)($record->title ?? ''));
+            $message = trim((string)($record->message ?? ''));
+            if ($message !== '') {
+                $text = trim($title . "\n" . $message);
+            } elseif (method_exists($record, 'getContentDescription')) {
+                $text = trim((string)$record->getContentDescription());
+            } else {
+                $text = $title;
+            }
+
+            if ($text === '') {
+                Yii::info('uabonus: пропущено порожній текст допису (' . get_class($record) . ', ID ' . ($record->id ?? 'n/a') . ').', 'uabonus');
+                return;
+            }
+
+            BonusService::awardForText((int)$userId, $text, 'post', $record->id ?? null, get_class($record));
         } catch (\Throwable $e) {
             Yii::error('uabonus onContentCreated: ' . $e->getMessage(), 'uabonus');
         }

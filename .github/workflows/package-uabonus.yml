@@ -3,7 +3,7 @@ name: Package UABonus HumHub module
 on:
   push:
     branches:
-      - hotfix/uabonus-topmenu-humhub-119
+      - fix/uabonus-post-body-awards
     paths:
       - 'incoming-modules/unpacked/humhub-module-uabonus/uabonus/**'
       - '.github/workflows/package-uabonus.yml'
@@ -18,13 +18,13 @@ jobs:
         run: |
           find incoming-modules/unpacked/humhub-module-uabonus/uabonus -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Validate module metadata
-        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/humhub-module-uabonus/uabonus/module.json"), true, 512, JSON_THROW_ON_ERROR); if (($m["id"] ?? "") !== "uabonus" || ($m["version"] ?? "") !== "0.1.1") { fwrite(STDERR, "Invalid UABonus module metadata\n"); exit(1); }'
+        run: php -r '$m=json_decode(file_get_contents("incoming-modules/unpacked/humhub-module-uabonus/uabonus/module.json"), true, 512, JSON_THROW_ON_ERROR); if (($m["id"] ?? "") !== "uabonus" || ($m["version"] ?? "") !== "0.1.3") { fwrite(STDERR, "Invalid UABonus module metadata\\n"); exit(1); }'
       - name: Build install ZIP
         run: |
           cd incoming-modules/unpacked/humhub-module-uabonus/uabonus
-          zip -qr "$GITHUB_WORKSPACE/uabonus-0.1.1.zip" .
+          zip -qr "$GITHUB_WORKSPACE/uabonus-0.1.3.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: uabonus-0.1.1
-          path: uabonus-0.1.1.zip
+          name: uabonus-0.1.3
+          path: uabonus-0.1.3.zip
           if-no-files-found: error

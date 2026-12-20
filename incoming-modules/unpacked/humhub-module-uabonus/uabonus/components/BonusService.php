@@ -6,8 +6,8 @@ use humhub\modules\uabonus\models\BonusWallet;
 use humhub\modules\uabonus\models\BonusTransaction;
 
 /**
- * Єдина точка нарахування/списання балів.
- * Усі коефіцієнти читаються з налаштувань модуля (адмінка).
+ * Єдина точка нарахування/списання бонусів.
+ * Нарахування не обмежуються денними або місячними стелями.
  */
 class BonusService
 {
@@ -26,19 +26,9 @@ class BonusService
         return $wallet;
     }
 
-    /** Скільки вже нараховано за період (для лімітів). */
-    public static function earnedSince(int $userId, string $since): float
-    {
-        return (float)BonusTransaction::find()
-            ->where(['user_id' => $userId])
-            ->andWhere(['>', 'amount', 0])
-            ->andWhere(['>=', 'created_at', $since])
-            ->sum('amount');
-    }
-
     /**
-     * Нараховує бали за текст із урахуванням мови, порогів і лімітів.
-     * @return BonusTransaction|null транзакція або null, якщо нічого не нараховано
+     * Нараховує бонуси за текст, якщо він відповідає мовним критеріям.
+     * @return BonusTransaction|null транзакція або null, якщо критерії не виконані
      */
     public static function awardForText(int $userId, string $text, string $source, ?int $objectId = null, ?string $objectModel = null): ?BonusTransaction
     {
@@ -56,29 +46,11 @@ class BonusService
             return null;
         }
 
-        $amount = self::applyLimits($userId, $amount, $cfg);
-        if ($amount <= 0) {
-            return null;
-        }
-
         return self::credit($userId, $amount, $source, [
             'ua_ratio' => $analysis['ratio'],
             'object_id' => $objectId,
             'object_model' => $objectModel,
         ]);
-    }
-
-    private static function applyLimits(int $userId, float $amount, array $cfg): float
-    {
-        if ($cfg['dailyLimit'] > 0) {
-            $today = self::earnedSince($userId, date('Y-m-d 00:00:00'));
-            $amount = min($amount, max(0, $cfg['dailyLimit'] - $today));
-        }
-        if ($amount > 0 && $cfg['monthlyLimit'] > 0) {
-            $month = self::earnedSince($userId, date('Y-m-01 00:00:00'));
-            $amount = min($amount, max(0, $cfg['monthlyLimit'] - $month));
-        }
-        return round($amount, 2);
     }
 
     /** Нарахування (додатна сума). */
