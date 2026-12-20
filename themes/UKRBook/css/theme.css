@@ -22,8 +22,8 @@
     --ukrbook-shadow-hover: 0 10px 28px rgba(26,48,82,.12);
 
     /* Logo size: change this value in Administration > Appearance > Custom CSS. */
-    --ukrbook-logo-height: 58px;
-    --ukrbook-logo-height-mobile: 46px;
+    --ukrbook-logo-height: 72px;
+    --ukrbook-logo-height-mobile: 56px;
 }
 
 html { scroll-behavior: smooth; }
