@@ -2,8 +2,8 @@
 namespace humhub\modules\uabonus;
 
 use Yii;
-use yii\helpers\Url;
 use humhub\modules\uabonus\components\BonusService;
+use humhub\modules\ui\menu\MenuLink;
 
 class Events
 {
@@ -54,14 +54,24 @@ class Events
 
     public static function onTopMenuInit($event)
     {
-        if (Yii::$app->user->isGuest) return;
-        $event->sender->addItem([
-            'label' => Yii::t('UabonusModule.base', 'Бонуси'),
-            'icon' => '<i class="fa fa-coins"></i>',
-            'url' => Url::to(['/uabonus/wallet/index']),
-            'sortOrder' => 400,
-            'isActive' => Yii::$app->controller->module
-                && Yii::$app->controller->module->id === 'uabonus',
-        ]);
+        try {
+            if (Yii::$app->user->isGuest) {
+                return;
+            }
+
+            $controller = Yii::$app->controller;
+            $module = $controller ? $controller->module : null;
+
+            $event->sender->addEntry(new MenuLink([
+                'id' => 'uabonus-wallet',
+                'label' => Yii::t('UabonusModule.base', 'Бонуси'),
+                'icon' => 'coins',
+                'url' => ['/uabonus/wallet/index'],
+                'sortOrder' => 400,
+                'isActive' => $module && $module->id === 'uabonus',
+            ]));
+        } catch (\Throwable $e) {
+            Yii::error('uabonus onTopMenuInit: ' . $e->getMessage(), 'uabonus');
+        }
     }
 }

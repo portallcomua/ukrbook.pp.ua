@@ -1,6 +1,6 @@
 <?php
-use humhub\widgets\Button;
 use yii\bootstrap5\ActiveForm;
+use yii\helpers\Html;
 ?>
 <div class="panel panel-default">
   <div class="panel-heading"><?= Yii::t('UabonusModule.base', 'Мовні бонуси — налаштування') ?></div>
@@ -21,7 +21,7 @@ use yii\bootstrap5\ActiveForm;
         <hr>
         <?= $form->field($model, 'currencyName') ?>
         <?= $form->field($model, 'pointsPerUah') ?>
-        <?= Button::save()->submit() ?>
+        <?= Html::submitButton(Yii::t('UabonusModule.base', 'Зберегти'), ['class' => 'btn btn-primary']) ?>
     <?php ActiveForm::end(); ?>
   </div>
 </div>
