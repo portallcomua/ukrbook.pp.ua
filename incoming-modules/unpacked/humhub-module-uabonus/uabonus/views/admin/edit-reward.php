@@ -1,5 +1,4 @@
 <?php
-use humhub\widgets\Button;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\ArrayHelper;
 use humhub\modules\uabonus\models\BonusReward;
@@ -23,6 +22,6 @@ use humhub\modules\uabonus\models\BonusReward;
     <?= $form->field($model, 'stock') ?>
     <?= $form->field($model, 'image_url') ?>
     <?= $form->field($model, 'status')->checkbox() ?>
-    <?= Button::save()->submit() ?>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Зберегти</button>
   <?php ActiveForm::end(); ?>
 </div></div>
