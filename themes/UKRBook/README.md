@@ -77,3 +77,17 @@ CSS не використовується для підміни системни
 ```
 
 Якщо масив `params` уже є, додайте лише рядок `'hidePoweredBy' => true,` усередину нього. Після зміни очистіть кеш HumHub. Це не змінює файли ядра.
+
+
+## Facebook-style post composer on the Dashboard
+
+The theme styles HumHub's **native** Dashboard post composer; it does not replace the posting form or bypass permissions, file uploads, mentions, or moderation.
+
+To show it at the top of the feed:
+1. Sign in as an administrator.
+2. Open **Administration → Settings → Basic**.
+3. Expand **Dashboard**.
+4. Enable **Show user profile post form on dashboard**.
+5. Save.
+
+The composer appears above the Dashboard stream. It uses HumHub's own post editor and expands when the user starts writing. No custom post table, API, or separate publishing code is added.
