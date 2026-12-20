@@ -1,10 +1,10 @@
 <?php
 
-namespace humhub\\modules\\custom_translator;
+namespace humhub\modules\custom_translator;
 
-use humhub\\modules\\ui\\menu\\MenuLink;
+use humhub\modules\ui\menu\MenuLink;
 use Yii;
-use yii\\helpers\\Url;
+use yii\helpers\Url;
 use Throwable;
 
 class Events
