@@ -3,7 +3,7 @@
     "name": "Custom Translator (UA)",
     "description": "Локалізація інтерфейсу HumHub з автоперекладом через Google Translate та OpenRouter AI",
     "keywords": ["translation", "localization", "ukrainian", "ai"],
-    "version": "1.0.0",
+    "version": "1.0.1",
     "humhub": {
         "minVersion": "1.19.0"
     }
