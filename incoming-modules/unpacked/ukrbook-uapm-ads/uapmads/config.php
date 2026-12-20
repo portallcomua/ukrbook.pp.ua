@@ -13,8 +13,8 @@ return [
     'events' => [
         [
             'class' => View::class,
-            'event' => View::EVENT_BEGIN_BODY,
-            'callback' => [Events::class, 'onViewBeginBody'],
+            'event' => View::EVENT_BEGIN_PAGE,
+            'callback' => [Events::class, 'onViewBeginPage'],
         ],
     ],
 ];
