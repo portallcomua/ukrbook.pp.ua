@@ -1,0 +1,8 @@
+{
+  "id": "uapmads",
+  "name": "UA Project Manager Ads",
+  "description": "Displays paid UA Project Manager campaigns in the UKRBook footer and desktop right rail.",
+  "keywords": ["advertising", "uapm", "ukrbook"],
+  "version": "0.1.0",
+  "humhub": { "minVersion": "1.18" }
+}
