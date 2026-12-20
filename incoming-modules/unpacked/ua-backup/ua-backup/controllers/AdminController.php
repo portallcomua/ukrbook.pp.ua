@@ -112,7 +112,7 @@ class AdminController extends Controller
 
             $zip->addFromString('backup-manifest.json', json_encode([
                 'product' => 'UA Backup',
-                'version' => '1.1.0',
+                'version' => '1.1.1',
                 'created_at' => date(DATE_ATOM),
                 'humhub_version' => Yii::$app->version,
                 'included' => $included,
@@ -221,7 +221,7 @@ class AdminController extends Controller
             'http' => [
                 'timeout' => 20,
                 'follow_location' => 0,
-                'header' => "User-Agent: UA-Backup-HumHub-Module/1.1\r\nAccept: text/plain\r\n",
+                'header' => "User-Agent: UA-Backup-HumHub-Module/1.1.1\r\nAccept: text/plain\r\n",
             ],
             'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
         ]);

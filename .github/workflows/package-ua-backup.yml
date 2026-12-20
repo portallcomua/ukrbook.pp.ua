@@ -22,7 +22,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: ua-backup-1.1.0
-          path: ua-backup-1.1.0.zip
+          name: ua-backup-${{ github.sha }}
+          path: ua-backup-*.zip
           if-no-files-found: error
           retention-days: 30
