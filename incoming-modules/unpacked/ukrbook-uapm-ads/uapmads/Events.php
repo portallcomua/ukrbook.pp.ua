@@ -7,11 +7,16 @@ use humhub\modules\uapmads\assets\UapmAdsAsset;
 
 class Events
 {
-    public static function onViewBeginBody($event): void
+    public static function onViewBeginPage($event): void
     {
         try {
             $view = $event->sender;
             if (!$view instanceof View) {
+                return;
+            }
+
+            $controller = Yii::$app->controller;
+            if ($controller && $controller->module && $controller->module->id === 'admin') {
                 return;
             }
 
