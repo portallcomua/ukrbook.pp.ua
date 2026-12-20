@@ -143,6 +143,43 @@ a:hover, a:focus { color: var(--ukrbook-blue-dark); }
 }
 .well { border-radius: var(--ukrbook-radius); background: #fff; }
 
+/* Facebook-like native HumHub dashboard post composer */
+.dashboard-wall-stream + .content-form-body,
+#contentFormBody {
+    border: 1px solid var(--ukrbook-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--ukrbook-shadow);
+}
+#contentFormBody .panel-body,
+.content-form-body {
+    padding: 16px;
+    border-radius: 18px;
+}
+#contentFormBody .form-control,
+#contentFormBody .humhub-ui-richtext,
+#contentFormBody .ProseMirror {
+    border-radius: 14px;
+}
+#contentFormBody .ProseMirror {
+    min-height: 44px;
+    padding: 11px 14px;
+    background: #f5f7fb;
+}
+#contentFormBody.contentForm-expanded .ProseMirror {
+    min-height: 110px;
+    background: #fff;
+}
+#contentFormBody .contentForm_options,
+#contentFormBody .content-form-footer {
+    border-top: 1px solid var(--ukrbook-border);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+.dashboard-wall-stream {
+    margin-top: 16px;
+}
+
 /* Feed composer and content */
 textarea, .form-control, select.form-control, textarea.form-control {
     border: 1px solid #dce4ef;
