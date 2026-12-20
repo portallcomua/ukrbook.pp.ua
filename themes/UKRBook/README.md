@@ -1,8 +1,16 @@
 # UKRBook — українська тема для HumHub
 
-**Версія:** 1.1.0  
+**Версія:** 1.1.2  
 **Назва в адмінці:** UKRBook — Український простір  
 **Мінімальна заявлена сумісність:** HumHub 1.17
+
+## Що змінено у версії 1.1.2
+
+- Виправлено структуру теми для HumHub 1.18+: додано `scss/variables.scss`, `scss/build.scss` та перенесено стилі в SCSS pipeline.
+
+## Що змінено у версії 1.1.1
+
+- Збільшено логотип: 76 px на комп'ютері та 56 px на телефоні.
 
 ## Що змінено у версії 1.1.0
 
@@ -58,3 +66,32 @@ CSS не використовується для підміни системни
 ## Сумісність
 
 Тема використовує CSS-оформлення поверх стандартної розмітки HumHub. Перед оновленням HumHub слід перевірити тему на тестовій копії. У HumHub 1.18 платформа перейшла на Bootstrap 5, тому сторонні теми потребують окремої перевірки сумісності.
+
+
+## Приховати перемикач мови та атрибуцію у футері
+
+- Перемикач мови має клас HumHub `.language-chooser`; тема 1.1.1 приховує його без редагування ядра.
+- Текст «Powered by HumHub» вимикається штатним параметром HumHub. У `protected/config/common.php` додайте ключ у наявний масив `params` (не замінюйте весь файл і не створюйте другий масив):
+
+```php
+'params' => [
+    // збережіть усі наявні параметри
+    'hidePoweredBy' => true,
+],
+```
+
+Якщо масив `params` уже є, додайте лише рядок `'hidePoweredBy' => true,` усередину нього. Після зміни очистіть кеш HumHub. Це не змінює файли ядра.
+
+
+## Facebook-style post composer on the Dashboard
+
+The theme styles HumHub's **native** Dashboard post composer; it does not replace the posting form or bypass permissions, file uploads, mentions, or moderation.
+
+To show it at the top of the feed:
+1. Sign in as an administrator.
+2. Open **Administration → Settings → Basic**.
+3. Expand **Dashboard**.
+4. Enable **Show user profile post form on dashboard**.
+5. Save.
+
+The composer appears above the Dashboard stream. It uses HumHub's own post editor and expands when the user starts writing. No custom post table, API, or separate publishing code is added.
