@@ -1,0 +1,335 @@
+/*
+ * UKRBook — Ukrainian community theme for HumHub
+ * Version: 1.1.1
+ *
+ * Visual system: Ukrainian blue, restrained sunflower accents, calm surfaces,
+ * strong readability and responsive layouts. Core HumHub templates are kept.
+ */
+:root {
+    --ukrbook-blue: #1769d2;
+    --ukrbook-blue-dark: #104da5;
+    --ukrbook-blue-soft: #eaf2ff;
+    --ukrbook-yellow: #ffd447;
+    --ukrbook-ink: #17243a;
+    --ukrbook-muted: #68758a;
+    --ukrbook-bg: #f3f6fb;
+    --ukrbook-surface: #fff;
+    --ukrbook-border: #e4eaf2;
+    --ukrbook-success: #16866a;
+    --ukrbook-radius: 16px;
+    --ukrbook-radius-small: 11px;
+    --ukrbook-shadow: 0 5px 22px rgba(26,48,82,.07);
+    --ukrbook-shadow-hover: 0 10px 28px rgba(26,48,82,.12);
+
+    /* Logo size: change this value in Administration > Appearance > Custom CSS. */
+    --ukrbook-logo-height: 72px;
+    --ukrbook-logo-height-mobile: 56px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+    background: var(--ukrbook-bg);
+    color: var(--ukrbook-ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+a {
+    color: var(--ukrbook-blue);
+    transition: color .18s ease, background-color .18s ease;
+}
+a:hover, a:focus { color: var(--ukrbook-blue-dark); }
+::selection { background: rgba(255,212,71,.48); color: var(--ukrbook-ink); }
+
+/* Header */
+#topbar-first, #topbar-second, .topbar, .navbar, .navbar-default {
+    background: rgba(255,255,255,.98);
+    border-color: var(--ukrbook-border);
+}
+#topbar-first, .navbar-default {
+    border: 0;
+    border-bottom: 1px solid var(--ukrbook-border);
+    box-shadow: 0 2px 14px rgba(25,48,82,.045);
+}
+#topbar-first { min-height: 66px; }
+#topbar-first .navbar-brand,
+.navbar .navbar-brand,
+.navbar-brand {
+    color: var(--ukrbook-ink);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+#topbar-first .navbar-brand img,
+.navbar .navbar-brand img,
+.navbar-brand img,
+#topbar-first .logo img {
+    display: inline-block;
+    max-height: var(--ukrbook-logo-height);
+    height: auto;
+    width: auto;
+    max-width: min(100%, 320px);
+    object-fit: contain;
+    vertical-align: middle;
+}
+.navbar-nav > li > a,
+.navbar-nav .nav-link {
+    font-weight: 650;
+    transition: color .18s ease, background-color .18s ease;
+}
+.navbar-nav > li > a:hover,
+.navbar-nav > li.active > a,
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: var(--ukrbook-blue);
+    background: var(--ukrbook-blue-soft);
+}
+.navbar .form-control,
+#topbar-first input[type="text"],
+#topbar-first input[type="search"] {
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: #f0f4f9;
+    box-shadow: none;
+    padding-left: 16px;
+}
+.navbar .form-control:focus,
+#topbar-first input[type="text"]:focus,
+#topbar-first input[type="search"]:focus {
+    background: #fff;
+    border-color: #a9c9f5;
+    box-shadow: 0 0 0 3px rgba(23,105,210,.10);
+}
+
+/* Page layout and surfaces */
+#layout-content, .layout-content { color: var(--ukrbook-ink); }
+.panel, .card, .well, .modal-content, .dropdown-menu,
+.wall-entry, .list-group-item {
+    border-color: var(--ukrbook-border);
+}
+.panel, .wall-entry, .modal-content, .card {
+    border-radius: var(--ukrbook-radius);
+    box-shadow: var(--ukrbook-shadow);
+}
+.panel { overflow: hidden; }
+.panel-heading, .card-header {
+    background: #fff;
+    border-color: var(--ukrbook-border);
+    color: var(--ukrbook-ink);
+    font-weight: 750;
+}
+.panel-body, .card-body { background: var(--ukrbook-surface); }
+.panel-footer, .card-footer {
+    background: #fbfcfe;
+    border-color: var(--ukrbook-border);
+}
+.wall-entry {
+    background: var(--ukrbook-surface);
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+.wall-entry .media-body, .wall-entry .content { color: var(--ukrbook-ink); }
+.wall-entry-controls {
+    border-top: 1px solid var(--ukrbook-border);
+    background: #fff;
+}
+.wall-entry-controls .btn, .wall-entry .btn-link {
+    border-radius: var(--ukrbook-radius-small);
+    font-weight: 650;
+}
+.wall-entry-controls .btn:hover, .wall-entry .btn-link:hover {
+    background: var(--ukrbook-blue-soft);
+    text-decoration: none;
+}
+.well { border-radius: var(--ukrbook-radius); background: #fff; }
+
+/* Facebook-like native HumHub dashboard post composer */
+.dashboard-wall-stream + .content-form-body,
+#contentFormBody {
+    border: 1px solid var(--ukrbook-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--ukrbook-shadow);
+}
+#contentFormBody .panel-body,
+.content-form-body {
+    padding: 16px;
+    border-radius: 18px;
+}
+#contentFormBody .form-control,
+#contentFormBody .humhub-ui-richtext,
+#contentFormBody .ProseMirror {
+    border-radius: 14px;
+}
+#contentFormBody .ProseMirror {
+    min-height: 44px;
+    padding: 11px 14px;
+    background: #f5f7fb;
+}
+#contentFormBody.contentForm-expanded .ProseMirror {
+    min-height: 110px;
+    background: #fff;
+}
+#contentFormBody .contentForm_options,
+#contentFormBody .content-form-footer {
+    border-top: 1px solid var(--ukrbook-border);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+.dashboard-wall-stream {
+    margin-top: 16px;
+}
+
+/* Feed composer and content */
+textarea, .form-control, select.form-control, textarea.form-control {
+    border: 1px solid #dce4ef;
+    border-radius: var(--ukrbook-radius-small);
+    background: #fff;
+    color: var(--ukrbook-ink);
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.form-control { min-height: 42px; }
+textarea.form-control { min-height: 100px; }
+.form-control:focus, textarea:focus, select:focus {
+    border-color: #8bb7f0;
+    box-shadow: 0 0 0 3px rgba(23,105,210,.10);
+}
+.help-block, .text-muted, .text-secondary { color: var(--ukrbook-muted); }
+.wall-entry .content, .markdown-render, .content {
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.wall-entry img, .content img { max-width: 100%; height: auto; }
+
+/* Buttons */
+.btn, button, input[type="submit"] {
+    font-weight: 650;
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.btn { border-radius: 999px; }
+.btn:active { transform: translateY(1px); }
+.btn-primary, .btn-success {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ukrbook-blue), var(--ukrbook-blue-dark));
+    box-shadow: 0 4px 12px rgba(23,105,210,.18);
+}
+.btn-primary:hover, .btn-primary:focus,
+.btn-success:hover, .btn-success:focus {
+    color: #fff;
+    background: var(--ukrbook-blue-dark);
+    box-shadow: 0 6px 16px rgba(23,105,210,.24);
+}
+.btn-default, .btn-secondary, .btn-light {
+    border-color: var(--ukrbook-border);
+    background: #fff;
+    color: var(--ukrbook-ink);
+}
+.btn-default:hover, .btn-secondary:hover, .btn-light:hover {
+    background: var(--ukrbook-blue-soft);
+    border-color: #c9dcf7;
+    color: var(--ukrbook-blue-dark);
+}
+
+/* Dropdowns, tabs and lists */
+.dropdown-menu {
+    border: 1px solid var(--ukrbook-border);
+    border-radius: 13px;
+    box-shadow: var(--ukrbook-shadow-hover);
+    padding: 7px;
+}
+.dropdown-menu > li > a, .dropdown-menu .dropdown-item {
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+.dropdown-menu > li > a:hover, .dropdown-menu .dropdown-item:hover {
+    background: var(--ukrbook-blue-soft);
+    color: var(--ukrbook-blue-dark);
+}
+.nav-tabs { border-color: var(--ukrbook-border); }
+.nav-tabs > li > a, .nav-tabs .nav-link {
+    border-radius: 10px 10px 0 0;
+    font-weight: 650;
+}
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs .nav-link.active {
+    color: var(--ukrbook-blue);
+    border-color: var(--ukrbook-border) var(--ukrbook-border) #fff;
+}
+.list-group-item { background: #fff; border-color: var(--ukrbook-border); }
+.list-group-item:first-child { border-radius: 12px 12px 0 0; }
+.list-group-item:last-child { border-radius: 0 0 12px 12px; }
+
+/* Profiles, spaces and avatars */
+.profile-header, .space-header, .profile-header-controls {
+    border-radius: var(--ukrbook-radius);
+}
+.profile-header, .space-header {
+    overflow: hidden;
+    box-shadow: var(--ukrbook-shadow);
+}
+.profile-header .panel, .space-header .panel { box-shadow: none; }
+img.img-rounded, .img-rounded { border-radius: 14px; }
+img.img-circle, .user-image, .profile-image {
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(20,40,70,.12);
+}
+.avatar img { object-fit: cover; }
+
+/* Notifications, labels and progress */
+.label, .badge { border-radius: 999px; padding: .35em .7em; }
+.alert {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(20,40,70,.04);
+}
+.progress { border-radius: 999px; background: #e9eff7; overflow: hidden; }
+.progress-bar {
+    background: linear-gradient(90deg, var(--ukrbook-blue), #4b9af0);
+}
+
+/* Tables */
+.table > thead > tr > th {
+    color: var(--ukrbook-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .045em;
+    border-bottom: 1px solid var(--ukrbook-border);
+}
+.table > tbody > tr > td { border-top-color: var(--ukrbook-border); }
+
+/* Footer: keep HumHub attribution intact; style the footer consistently. */
+footer, #footer, .footer {
+    color: var(--ukrbook-muted);
+}
+footer a, #footer a, .footer a { color: var(--ukrbook-blue); }
+
+/* Hide the global footer language selector as requested. */
+.language-chooser { display: none !important; }
+
+/* Accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible {
+    outline: 3px solid rgba(23,105,210,.35);
+    outline-offset: 2px;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    :root { --ukrbook-logo-height: var(--ukrbook-logo-height-mobile); }
+    body { background: #f5f7fb; }
+    #topbar-first { min-height: 56px; }
+    #topbar-first .navbar-brand img,
+    .navbar .navbar-brand img,
+    .navbar-brand img,
+    #topbar-first .logo img {
+        max-height: var(--ukrbook-logo-height-mobile);
+        max-width: 240px;
+    }
+    .panel, .wall-entry, .modal-content, .card { border-radius: 13px; }
+    .wall-entry { margin-bottom: 13px; }
+    .container { padding-left: 12px; padding-right: 12px; }
+    .btn { white-space: normal; }
+}
