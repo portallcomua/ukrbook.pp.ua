@@ -1,34 +1,32 @@
-# Custom Translator (UA) — 1.0.2
+# Google Translate (UA) — 1.0.3
 
-HumHub module for reviewing and editing Ukrainian translations and translating strings with Google Translate or OpenRouter.
+A minimal HumHub 1.19+ administration tool for translating English interface strings into Ukrainian with Google Translate.
 
-## Compatibility
+## Interface
 
-- HumHub 1.19 or newer
-- PHP with cURL and mbstring extensions
-- The module does not modify HumHub core files and does not run database migrations.
+- Google is the only automatic translation provider.
+- Choose a translation category and optionally search for a phrase.
+- Press **Google** to fill the Ukrainian field.
+- Press **Зберегти** to write the override into `protected/config/messages/uk`.
+- HumHub placeholders such as `{displayName}`, `{0}`, `%s`, and `%d` are preserved.
+- No OpenRouter settings, provider selector, import/export controls, batch controls, copyright notice, or promotional footer.
+
+## Requirements
+
+- HumHub 1.19+
+- PHP cURL and mbstring extensions
+- Outbound HTTPS access to `translate.googleapis.com`
 
 ## Install or update
 
-1. Back up the current `protected/modules/custom_translator` directory.
-2. Extract the contents of the module ZIP directly into `protected/modules/custom_translator`.
-3. **For updates, overwrite the existing files in place. Do not rename or delete the module directory before copying the new files.**
-4. Clear the HumHub runtime cache after replacing module files. In cPanel, remove the contents of `protected/runtime/cache/`, not the cache directory itself.
-5. Open Administration → Modules and confirm that Custom Translator is enabled.
+1. Back up `protected/modules/custom_translator`.
+2. Extract the ZIP contents directly into `protected/modules/custom_translator`, overwriting files in place.
+3. Do not rename or remove the module folder during an update.
+4. Clear the contents of `protected/runtime/cache/` after replacing files.
+5. Open Administration → Modules and then Google Translate.
 
-The ZIP is built with the module files at its archive root, so the destination must be the `custom_translator` directory itself.
+The ZIP has the module files at its archive root.
 
 ## Safe removal
 
-1. Disable Custom Translator from Administration → Modules.
-2. Only after it is disabled, remove `protected/modules/custom_translator`.
-3. Clear the contents of `protected/runtime/cache/`.
-
-Do not manually rename an enabled module directory to disable it. HumHub caches module configuration and may continue trying to load event handlers from the old path until its runtime cache is cleared.
-
-## Translation providers
-
-- Google Translate: no API key required.
-- OpenRouter: configure an API key and model in the module settings.
-
-The module preserves common HumHub placeholders such as `{displayName}`, `{0}`, `%s`, and `%d` during automatic translation.
+Disable the module in Administration → Modules first. Then remove its directory and clear the contents of `protected/runtime/cache/`. Do not rename an enabled module directory to disable it: HumHub may retain the old module event configuration in runtime cache.
