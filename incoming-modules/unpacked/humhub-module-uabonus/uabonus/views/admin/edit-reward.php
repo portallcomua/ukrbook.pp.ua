@@ -1,8 +1,8 @@
 <?php
-use yii\\bootstrap5\\ActiveForm;
-use yii\\helpers\\ArrayHelper;
-use yii\\helpers\\Html;
-use humhub\\modules\\uabonus\\models\\BonusReward;
+use yii\bootstrap5\ActiveForm;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Html;
+use humhub\modules\uabonus\models\BonusReward;
 ?>
 <div class="panel panel-default"><div class="panel-body">
   <?= $this->render('_nav') ?>
