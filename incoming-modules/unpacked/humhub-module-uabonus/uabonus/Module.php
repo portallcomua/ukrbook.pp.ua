@@ -1,7 +1,6 @@
 <?php
 namespace humhub\modules\uabonus;
 
-use Yii;
 use yii\helpers\Url;
 
 /**
