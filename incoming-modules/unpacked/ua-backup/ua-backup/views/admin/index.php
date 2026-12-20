@@ -24,7 +24,8 @@ $csrfToken = Yii::$app->request->getCsrfToken();
             <div class="progress" style="margin-bottom:6px;">
                 <div id="ua-backup-progress" class="progress-bar progress-bar-striped active" role="progressbar" style="width:0%">0%</div>
             </div>
-            <div id="ua-backup-progress-message" class="text-muted">Preparing...</div>
+            <div id="ua-backup-progress-message" class="text-muted" aria-live="polite">Preparing...</div>
+            <button type="button" id="ua-backup-done" class="btn btn-success" style="display:none; margin-top:12px;">Done</button>
         </div>
 
         <hr>
@@ -75,6 +76,7 @@ $csrfToken = Yii::$app->request->getCsrfToken();
     var progressWrap = document.getElementById('ua-backup-progress-wrap');
     var progressBar = document.getElementById('ua-backup-progress');
     var progressMessage = document.getElementById('ua-backup-progress-message');
+    var doneButton = document.getElementById('ua-backup-done');
     var checkButton = document.getElementById('ua-backup-check-update');
     var installButton = document.getElementById('ua-backup-install-update');
     var updateStatus = document.getElementById('ua-backup-update-status');
@@ -92,9 +94,11 @@ $csrfToken = Yii::$app->request->getCsrfToken();
         progressBar.textContent = percent + '%';
         progressMessage.textContent = data.message || 'Working...';
         if (data.done) {
-            progressBar.classList.remove('active');
+            progressBar.classList.remove('active', 'progress-bar-striped');
             progressBar.classList.toggle('progress-bar-danger', !!data.error);
             progressBar.classList.toggle('progress-bar-success', !data.error);
+            doneButton.style.display = 'inline-block';
+            createButton.disabled = true;
         }
     }
 
@@ -118,15 +122,19 @@ $csrfToken = Yii::$app->request->getCsrfToken();
         }).then(function (r) { return r.json(); }).then(function (result) {
             window.clearInterval(poll);
             setProgress({percent: 100, message: result.message || 'Finished.', done: true, error: !result.success});
-            if (window.humhub && humhub.modules && humhub.modules.ui && humhub.modules.ui.status) {
-                humhub.modules.ui.status.success(result.message || 'Finished.');
+            if (!result.success) {
+                progressMessage.textContent = result.message || 'Backup failed.';
             }
-            window.setTimeout(function () { window.location.reload(); }, 1200);
+            doneButton.style.display = 'inline-block';
         }).catch(function () {
             window.clearInterval(poll);
             setProgress({percent: 100, message: 'The request failed. Check the server error log.', done: true, error: true});
-            createButton.disabled = false;
+            doneButton.style.display = 'inline-block';
         });
+    });
+
+    doneButton.addEventListener('click', function () {
+        window.location.reload();
     });
 
     checkButton.addEventListener('click', function () {
