@@ -23,6 +23,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ua-backup-${{ github.sha }}
-          path: incoming-modules/ua-backup-*.zip
+          path: ua-backup-*.zip
           if-no-files-found: error
           retention-days: 30
