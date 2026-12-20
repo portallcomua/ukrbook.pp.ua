@@ -70,7 +70,8 @@ class Events
                 'sortOrder' => 400,
                 'isActive' => $module && $module->id === 'uabonus',
             ]));
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Yii::error('uabonus onTopMenuInit: ' . $e->getMessage(), 'uabonus');
         }
-    }}
+    }
+}
